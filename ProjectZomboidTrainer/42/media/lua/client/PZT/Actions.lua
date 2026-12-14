@@ -3,12 +3,31 @@ require "PZT/Catalog"
 PZTActions = {}
 local A = PZTActions
 local session = { pins = {} }
+local reported = {}
+local retryAt = {}
+
+function A.report(id, reason)
+    if reported[id] then return end
+    reported[id] = true
+    print("[PZT] " .. id .. ": " .. tostring(reason))
+end
 
 function A.preferences(player)
     if isMultiplayer() then return session end
     local data = player:getModData()
-    if not data.PZT_v1 then data.PZT_v1 = { pins = {}, places = {} } end
-    return data.PZT_v1
+    if type(data.PZT_v1) ~= "table" then data.PZT_v1 = {} end
+    local prefs = data.PZT_v1
+    if type(prefs.pins) ~= "table" then prefs.pins = {} end
+    if type(prefs.places) ~= "table" then prefs.places = {} end
+    return prefs
+end
+
+local function finite(n)
+    return type(n) == "number" and n == n and n - n == 0
+end
+
+local function validPlace(place)
+    return type(place) == "table" and finite(place.x) and finite(place.y) and finite(place.z)
 end
 
 local function position(p)
@@ -47,7 +66,9 @@ end
 local function power(player, row)
     local list = ISAdminPowerUI and ISAdminPowerUI.OptionById
     local option = list and list[row[1]]
-    if not option then return nil, "Unavailable" end
+    if not option or type(option.getValue) ~= "function" or type(option.setValue) ~= "function" then
+        return nil, "Unavailable", "Missing power definition or callback."
+    end
     if isMultiplayer() then
         local role = player:getRole()
         if not isClient() or not role or not option.capability or
@@ -55,30 +76,66 @@ local function power(player, row)
             return nil, "Locked", "The server must grant this power to your role."
         end
     end
-    local ok, value = pcall(option.getValue, { player = player })
-    if not ok then return nil, "Unavailable" end
+    local value = option.getValue({ player = player })
     return option, value and "ON" or "OFF", option.tooltip
 end
 
-function A.resolve(player, row)
+local resetIds = {}
+for _, category in ipairs(PZTCatalog) do
+    if category.kind == "stat" then
+        for _, item in ipairs(category.rows) do
+            if item[1] ~= "RestoreAll" then table.insert(resetIds, item[1]) end
+        end
+    end
+end
+
+local function resolve(player, row)
     if row.kind == "power" then return power(player, row) end
     if isMultiplayer() then return nil, "Solo only", "Available in single-player." end
     if row.kind == "editor" then
         local launch = editor(row)
         if launch then return launch, "Open", row[3] end
     elseif row.kind == "stat" then
-        if row[1] == "RestoreAll" then return true, "Apply", "Reset all six listed values to zero." end
+        if row[1] == "RestoreAll" then
+            for _, id in ipairs(resetIds) do
+                if not (CharacterStat and CharacterStat[id]) then
+                    return nil, "Unavailable", "Missing stat: " .. id
+                end
+            end
+            return true, "Apply", "Reset all six listed values to zero."
+        end
         local stat = CharacterStat and CharacterStat[row[1]]
         if stat then return stat, "Apply", "One-time reset. Normal changes resume immediately." end
     elseif row.kind == "travel" then
         if player:getVehicle() then return nil, "On foot", "Exit the vehicle first." end
         local place = A.preferences(player).places[row[4]]
+        if place ~= nil and not validPlace(place) then
+            A.report(row[1], "Invalid saved coordinates")
+            if row[3] == "save" then return true, "Replace", "Replace unreadable location." end
+            return nil, "Invalid", "Saved coordinates are unreadable."
+        end
         local hint = place and ("Saved at " .. coords(place)) or "No position saved."
         if row[3] == "save" then return true, place and "Replace" or "Save", hint end
         if place then return place, "Go", hint end
         return nil, "Empty", hint
     end
     return nil, "Unavailable", "This game feature could not be loaded."
+end
+
+function A.resolve(player, row)
+    local id = row[1]
+    if retryAt[id] and getTimestampMs() < retryAt[id] then
+        return nil, "Unavailable", "Retrying shortly. See console.txt."
+    end
+    local ok, option, state, hint = pcall(resolve, player, row)
+    if not ok then
+        A.report(id, option)
+        retryAt[id] = getTimestampMs() + 5000
+        return nil, "Unavailable", "Retrying shortly. See console.txt."
+    end
+    retryAt[id] = nil
+    if state == "Unavailable" then A.report(id, hint) end
+    return option, state, hint
 end
 
 -- Recheck permissions and current state at click time, including pinned results.
@@ -95,19 +152,7 @@ function A.execute(player, row, confirmed)
     elseif row.kind == "stat" then
         local stats = player:getStats()
         if row[1] == "RestoreAll" then
-            local targets = {}
-            for _, category in ipairs(PZTCatalog) do
-                if category.kind == "stat" then
-                    for _, item in ipairs(category.rows) do
-                        if item ~= row then
-                            local stat = CharacterStat[item[1]]
-                            if not stat then return "Missing stat. No changes made." end
-                            table.insert(targets, stat)
-                        end
-                    end
-                end
-            end
-            for _, stat in ipairs(targets) do stats:set(stat, 0) end
+            for _, id in ipairs(resetIds) do stats:set(CharacterStat[id], 0) end
             return "All six needs reset."
         end
         stats:set(option, 0)

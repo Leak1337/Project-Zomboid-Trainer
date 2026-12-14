@@ -118,7 +118,7 @@ function Panel:activate(b)
     self:resetFeedback()
     local ok, message, result = pcall(A.execute, player, row, confirmed)
     if not ok then
-        print("[PZT] " .. row[1] .. ": " .. tostring(message))
+        A.report("execute/" .. row[1], message)
         message = "Action failed. See console.txt for details."
     elseif result == "close" then
         return closePanel()
@@ -171,6 +171,7 @@ function Panel:drawRow(slot, row, i)
     local y = top+(i-1)*stride
     self:drawRect(first,y,self.width-first-gap,stride-8,1,stripe.r,stripe.g,stripe.b)
     local option, state, hint = A.resolve(self.owner, row)
+    if self.pending == row and not option then self:resetFeedback() end
     local active = state == "ON"
     if active then self:drawRect(first,y,3,stride-8,1,0.18,0.84,0.68) end
     self:drawText(row[2],first+12,y+(stride-8-metrics:getFontHeight(font))/2,0.93,0.96,0.98,1,font)
@@ -217,7 +218,7 @@ function Panel:prerender()
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.0.0",self.width-gap-measure("v1.0.0"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.0.1",self.width-gap-measure("v1.0.1"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 local function onKeyPressed(key)

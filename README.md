@@ -1,6 +1,6 @@
 # Project Zomboid Trainer
 
-**1.0.0** · Build 42.22 · Windows · Single-player and role-based multiplayer
+**1.0.1** · Build 42.22 · Windows · Single-player and role-based multiplayer
 
 Press **F6** in a loaded game to open or close the trainer. Drag the header to move it. Search across all 44 entries or use **Pin** to keep frequent actions in **Favorites**. Selecting a category clears the search.
 
@@ -34,7 +34,8 @@ Install the same version on the host and each client. Add `ProjectZomboidTrainer
 
 - **Locked** means your role lacks the game capability. The panel checks it again at click time.
 - **Solo only** applies to Needs, Editors and Travel, including pinned and search results.
-- **Unavailable** indicates a missing game option or failed state lookup. Check `Zomboid\console.txt` for errors.
+- **Unavailable** indicates a missing game option or failed state lookup. Check `Zomboid\console.txt` for `[PZT]` entries. Failed lookups retry after five seconds. Each action reports its first lookup error per Lua session.
+- **Invalid** indicates unreadable coordinates. Save a new position in the affected slot and confirm replacement.
 
 ## Development
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 · 2026-12-14
+
+- Recover incomplete preferences while keeping valid pins and travel slots.
+- Reject malformed destinations and cancel pending trips when travel becomes unavailable.
+- Disable incompatible powers and incomplete needs resets. Isolate lookup errors, limit repeated logging and retry failed lookups after five seconds.
+- Add headless regression tests for missing APIs, damaged data and travel interruptions.
+
 ## 1.0.0 · 2026-12-14
 
 First versioned release for Project Zomboid Build 42.22.

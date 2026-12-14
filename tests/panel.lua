@@ -98,7 +98,23 @@ local function search(s) visible.search:setText(s) draw() end
 
 press(1)
 assert(not visible)
+player.data.PZT_v1 = { pins = "broken", places = { ["3"] = {x=42,y=5,z=0} } }
 press(64)
+assert(type(visible.prefs.pins) == "table" and visible.prefs.places["3"].x == 42)
+local god = ISAdminPowerUI.OptionById.GodMod
+local getter, setter = god.getValue, god.setValue
+god.setValue = nil
+draw()
+assert(not visible.rows[1].action.enable)
+god.setValue = setter
+local attempts = 0
+god.getValue = function() attempts = attempts + 1 error("test failure") end
+for i=1,10 do draw() end
+assert(attempts == 1 and not visible.rows[1].action.enable)
+god.getValue = getter
+now = now + 5001
+draw()
+assert(visible.rows[1].action.enable)
 assert(visible.y >= 0 and visible.y+visible.height <= 720)
 for i=1,4 do
     tab(i)
@@ -110,6 +126,14 @@ for i=1,4 do
     end
 end
 tab(5)
+CharacterStat.THIRST = nil
+player.stats.HUNGER = 1
+draw()
+assert(not visible.rows[7].action.enable)
+assert(PZTActions.execute(player,PZTCatalog[5].rows[7]) == "Unavailable")
+assert(player.stats.HUNGER == 1)
+CharacterStat.THIRST = "THIRST"
+draw()
 for i=1,6 do
     local id = PZTCatalog[5].rows[i][1]
     click(i)
@@ -125,6 +149,13 @@ for i,row in ipairs(PZTCatalog[6].rows) do
     press(64)
 end
 tab(7)
+visible.prefs.places["2"] = {x="bad",y=1,z=1}
+draw()
+assert(visible.rows[4].action.title == "Invalid" and not visible.rows[4].action.enable)
+click(3)
+assert(visible.rows[3].action.title == "Confirm")
+click(3)
+assert(visible.rows[4].action.enable)
 assert(not visible.rows[2].action.enable)
 click(1)
 player.x = 25
@@ -140,10 +171,15 @@ assert(player.x == 10.5)
 click(7)
 click(7)
 assert(player.x == 25)
+click(2)
+assert(visible.pending)
 player.vehicle = true
 draw()
-assert(not visible.rows[1].action.enable)
+assert(not visible.rows[1].action.enable and not visible.pending)
 player.vehicle = nil
+draw()
+click(2)
+assert(player.x == 25 and visible.pending)
 search("gOD mode")
 assert(#visible.results == 1)
 visible.rows[1].pin:click()
