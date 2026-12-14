@@ -57,7 +57,8 @@ Events = {
 }
 die = function() for _,fn in ipairs(deaths) do fn(player) end end
 ISPanel = { initialise = noop, createChildren = noop, prerender = noop, drawText = noop,
-    drawRect = noop, addChild = noop, getX = player.getX, getY = player.getY }
+    drawRect = noop, drawTextCentre = noop, drawTextureScaledAspect2 = noop,
+    addChild = noop, getX = player.getX, getY = player.getY }
 function ISPanel:derive() return setmetatable({}, { __index = self }) end
 function ISPanel:new(x, y, width, height)
     return setmetatable({ x=x, y=y, width=width, height=height }, { __index = self })
@@ -66,7 +67,7 @@ function ISPanel:addToUIManager() self:createChildren() visible = self end
 function ISPanel:removeFromUIManager() visible = nil end
 ISTextEntryBox = {}
 function ISTextEntryBox:new()
-    return { text = "", initialise = noop, unfocus = noop, setClearButton = noop,
+    return { text = "", initialise = noop, unfocus = noop, focus = noop, setOnlyNumbers = noop, setClearButton = noop,
         setMaxTextLength = noop, setPlaceholderText = noop,
         setText = function(self,s) self.text = s end, getText = function(self) return self.text end }
 end
@@ -83,6 +84,7 @@ function ISButton:new(x,y,width,height,title,target,callback)
 end
 for _, name in ipairs({"ISPanel","ISButton","ISTextEntryBox"}) do package.loaded["ISUI/"..name] = true end
 package.path = "ProjectZomboidTrainer/42/media/lua/client/?.lua;" .. package.path
+local testItems = dofile("tests/items.lua")(player)
 require "PZTPanel"
 local character = dofile("tests/character.lua")(player)
 CharacterStat = { PANIC = "PANIC", TEMPERATURE = "TEMPERATURE" }
@@ -106,7 +108,6 @@ local function window(name)
     local function open() opened = name end
     return { OnOpenPanel = open, new = function() return {initialise=noop, addToUIManager=open} end }
 end
-ISItemsListViewer = window("Items")
 ISSpawnVehicleUI = window("Vehicles")
 ISPlayerStatsUI = window("Character")
 ClimateControlDebug = window("Climate")
@@ -177,9 +178,27 @@ end
 for i,row in ipairs(PZTCatalog[6].rows) do
     tab(6)
     click(i)
-    assert(not visible and opened == row[1])
+    if row[1] == "Items" then
+        testItems(visible,draw,function(ms) now=now+ms end)
+        visible:back()
+        draw()
+    else
+        assert(not visible and opened == row[1])
+        press(64)
+    end
+end
+for _,wh in ipairs({{800,600},{1280,720},{1920,1080}}) do
+    screenW,screenH = wh[1],wh[2]
+    ctrl = true
+    press(67)
+    draw()
+    assert(visible == PZTItemBrowser.current() and visible.width <= screenW and visible.height <= screenH)
+    press(67)
+    assert(not visible)
+    ctrl = false
     press(64)
 end
+screenW,screenH = 1280,720
 tab(7)
 visible.prefs.places["2"] = {x="bad",y=1,z=1}
 draw()
@@ -360,6 +379,11 @@ press(64)
 press(65)
 multiplayer = true
 press(64)
+ctrl = true
+press(67)
+ctrl = false
+assert(not PZTItemBrowser.current())
+assert(PZTItems.spawn(player,PZTItems.index().all[1],1) == 0)
 for i=12,13 do
     for _,row in ipairs(PZTCatalog[i].rows) do
         assert(PZTActions.execute(player,row,true) == "Solo only")

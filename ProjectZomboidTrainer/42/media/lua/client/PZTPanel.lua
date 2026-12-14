@@ -198,6 +198,9 @@ function Panel:activate(b)
         openPanel(player)
         panel.search:setText(query)
         return
+    elseif result == "items" then
+        closePanel()
+        return PZTItemBrowser.open(player,openPanel)
     elseif result == "close" then
         return closePanel()
     elseif result == "confirm" then
@@ -333,7 +336,7 @@ function Panel:prerender()
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.1.2",self.width-gap-measure("v1.1.2"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.2.0",self.width-gap-measure("v1.2.0"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 openPanel = function(player)
@@ -362,13 +365,22 @@ local function onKeyPressed(key)
     local player = playerNow()
     if not player then return end
     local wanted = PZTSettings.value(A.preferences(player),"Key")
+    local browser = PZTItemBrowser.current()
+    if isKeyDown(Keyboard.KEY_LCONTROL) and key == Keyboard.KEY_F9 then
+        if browser then return browser:close() end
+        if not PZTItems.allowed(player) then return end
+        closePanel()
+        return PZTItemBrowser.open(player,openPanel)
+    end
     if isKeyDown(Keyboard.KEY_LCONTROL) and (key == Keyboard.KEY_F7 or key == Keyboard.KEY_F8) then
+        if browser then browser:close() end
         if not panel then openPanel(player) end
         panel:selectTab(panel.tabs[key == Keyboard.KEY_F7 and 0 or activeTab])
         return
     end
     if key ~= Keyboard["KEY_" .. wanted] and not
             (key == Keyboard.KEY_F6 and isKeyDown(Keyboard.KEY_LCONTROL)) then return end
+    if browser then return browser:back() end
     if panel then return closePanel() end
     openPanel(player)
 end

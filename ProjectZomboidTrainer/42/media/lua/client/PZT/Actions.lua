@@ -3,6 +3,7 @@ require "PZT/Settings"
 require "PZT/Survival"
 require "PZT/Health"
 require "PZT/Character"
+require "PZT/ItemBrowser"
 
 PZTActions = {}
 local A = PZTActions
@@ -59,7 +60,7 @@ local function editor(row)
             show(ISSpawnHordeUI:new(0, 0, player, player:getCurrentSquare()))
         end
     end
-    local windows = { Items = ISItemsListViewer, Character = ISPlayerStatsUI,
+    local windows = { Character = ISPlayerStatsUI,
         Climate = ClimateControlDebug, Recipes = ISCraftRecipeDbgWindow }
     local window = windows[row[1]]
     if window and window.OnOpenPanel then
@@ -106,6 +107,7 @@ local function resolve(player, row)
         return PZTSurvival.resolve(player,row)
     end
     if row.kind == "editor" then
+        if row[1] == "Items" and PZTItems.allowed(player) then return true,"Open",row[3] end
         local launch = editor(row)
         if launch then return launch, "Open", row[3] end
     elseif row.kind == "stat" then
@@ -204,6 +206,7 @@ function A.execute(player, row, confirmed)
         if isClient() then sendPlayerExtraInfo(player) end
         return row[2] .. (state == "ON" and " disabled." or " enabled.")
     elseif row.kind == "editor" then
+        if row[1] == "Items" then return nil,"items" end
         option(player)
         return nil, "close"
     elseif row.kind == "stat" then

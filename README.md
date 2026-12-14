@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**1.1.2 · Local build**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
+**1.2.0 · Local build**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
 
 [**Latest published build**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/latest)　 · 　[All releases](https://github.com/Leak1337/Project-Zomboid-Trainer/releases)　 · 　[Changelog](CHANGELOG.md)　 · 　[License](LICENSE)
 
@@ -11,7 +11,7 @@
 Control your character, manage supplies and explore a test world from one searchable in-game panel. Pin frequently used actions, save three layouts and see which powers are running at a glance.
 
 > [!TIP]
-> **Local preview · 1.1.2** · Search for a skill to change its level or XP, try three skill presets and manage traits. The published release may be older.
+> **Local preview · 1.2.0** · Press **Left Ctrl + F9** to search the single-player item catalog, preview a batch and add it to your inventory. The published release may be older.
 
 ## Quick start
 
@@ -44,6 +44,7 @@ Avoid an extra nested folder. If installing from a source archive, use the inner
 | <kbd>Left Ctrl</kbd> + <kbd>F6</kbd> | Toggle the panel regardless of your configured key. |
 | <kbd>Left Ctrl</kbd> + <kbd>F7</kbd> | Jump to Favorites. |
 | <kbd>Left Ctrl</kbd> + <kbd>F8</kbd> | Review active powers. |
+| <kbd>Left Ctrl</kbd> + <kbd>F9</kbd> | Toggle the item spawner in single-player. |
 
 Drag the header to move the panel. Search across categories or choose a tab to clear the search. Use **‹** and **›** below the results to change pages. Hover over buttons for context.
 
@@ -60,7 +61,7 @@ Drag the header to move the panel. Search across categories or choose a tab to c
 | **Health** | Heal the whole character or one body part, treat specific conditions and enable Auto Heal. | Solo |
 | **Skills** | Edit individual skills, apply presets, maximize all skills or multiply earned XP. | Solo |
 | **Traits** | Add or remove traits with conflict checks. | Solo |
-| **Editors** | Launch the game's item, vehicle, character, climate, horde and recipe windows. | Solo |
+| **Editors** | Open the custom item spawner or the game's vehicle, character, climate, horde and recipe windows. | Solo |
 | **Travel** | Save three locations and return to the last departure point. | Solo |
 | **Favorites** | Pin any entry. Its original permissions still apply. | Both |
 | **Active** | Review and disable available powers and ongoing survival controls. | Both |
@@ -68,6 +69,19 @@ Drag the header to move the panel. Search across categories or choose a tab to c
 
 > [!IMPORTANT]
 > Closing the panel leaves active effects running. **Disable Active Powers** asks for confirmation and includes available powers enabled outside the trainer. It cannot undo edits to items, character weight or the world. Try changes on a test save first.
+
+### Item spawner
+
+Open **Editors → Item Spawner** or press **Left Ctrl + F9**. The first open indexes visible items from the game and enabled mods in batches. The index is reused until you return to the main menu.
+
+1. **Find** · Search by display name, full ID, category or module. Try `apple`, `Base.Apple` or `apple food`. All words must match. Exact names and IDs appear first.
+2. **Narrow** · Combine the category and module dropdowns. A module is an item namespace. Mods can also add items to `Base`. **Reset** clears the filters.
+3. **Inspect** · Check the icon, full ID and estimated weight. Use the arrow keys in the search field to move between rows and pages. Missing icons use a placeholder.
+4. **Add** · Choose 1, 5, 10 or 25, use **− / +**, or type a whole number from 1 to 100. Above ten, confirm within 4.5 seconds. The counter reports how many items the inventory accepted. A failed batch stops at the first rejection.
+
+**Favorites** and the **24 most recent distinct items** are stored per character. The amber mark beside a row indicates a favorite. Filters apply to both lists. Switching items or changing quantity cancels a pending confirmation.
+
+**Back** returns to the trainer. **Esc** dismisses an open dropdown, cancels a pending batch or closes the window. Spawning targets the first local character. Added items may exceed carry capacity.
 
 ### Skills and traits
 
@@ -147,7 +161,7 @@ lua tests/panel.lua "D:/Games/Project-Zomboid/Project Zomboid"
 python tools/package_mod.py
 ```
 
-The optional installation path checks 24 power definitions against the local game. The 1.1.2 tests simulate the player, skills, XP events, traits, body parts, UI and permissions. Live gameplay, visual layout and a two-client LAN session still need verification on Build 42.22.2.
+The optional installation path checks 24 power definitions against the local game. The 1.2.0 tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions. Live gameplay, visual layout, mod-specific item behavior and a two-client LAN session still need verification on Build 42.22.2.
 
 </details>
 

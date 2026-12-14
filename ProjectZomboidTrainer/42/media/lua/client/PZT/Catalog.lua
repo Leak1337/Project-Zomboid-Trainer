@@ -42,7 +42,7 @@ PZTCatalog = {
         { "RestoreAll", "Reset All Six Needs" },
     } },
     { name = "Editors", kind = "editor", rows = {
-        { "Items", "Item Spawner", "Search by item name or type and add items to your inventory." },
+        { "Items", "Item Spawner", "Left Ctrl + F9 / Search, preview and add items from the game and enabled mods." },
         { "Vehicles", "Vehicle Spawner", "Choose a vehicle and its options. Stand in an open area." },
         { "Character", "Skills, XP and Traits", "Open the game's player editor. Changes can be permanent." },
         { "Climate", "Weather and Climate", "Inspect and adjust climate settings for this world." },

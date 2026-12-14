@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 · Unreleased
+
+- Replaced the native item viewer shortcut with a searchable single-player item spawner. Press Left Ctrl + F9 to toggle it.
+- Added category and module filters, icons, weight previews, per-character favorites and a history of 24 distinct items.
+- Added keyboard navigation, quantity controls, confirmation above ten items and partial inventory feedback.
+- Covered large simulated catalogs, invalid definitions, stale selections, interrupted batches and multiplayer restrictions.
+
 ## 1.1.2 · Unreleased
 
 - Added searchable single-player skill and trait editors with confirmation and conflict checks.
