@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 · 2026-12-14
+
+- Added F6–F9 selection, a Left Ctrl + F6 recovery shortcut, four layout sizes and background opacity.
+
 ## 1.0.2 · 2026-12-14
 
 - Added category glyphs, contextual tooltips and a short tab transition.

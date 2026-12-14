@@ -23,7 +23,9 @@ function sendPlayerExtraInfo(target)
     assert(multiplayer and target == player)
     updates = updates + 1
 end
-Keyboard = { KEY_F6 = 64 }
+Keyboard = { KEY_F6 = 64, KEY_F7 = 65, KEY_F8 = 66, KEY_F9 = 67, KEY_LCONTROL = 29 }
+local ctrl = false
+function isKeyDown(key) return ctrl and key == 29 end
 UIFont = {}
 function getTextManager()
     return { getFontHeight = function() return 16 end,
@@ -209,7 +211,24 @@ draw()
 assert(visible.page == 2 and visible.rows[1].action.row == visible.results[8])
 visible.prev:click()
 assert(visible.page == 1)
+tab(8)
+local width = visible.width
+click(2)
+assert(visible.width > width)
+click(3)
+assert(visible.backgroundColor.a == 0.9)
+click(1)
 press(64)
+assert(visible)
+press(65)
+assert(not visible)
+ctrl = true
+press(64)
+ctrl = false
+assert(visible)
+tab(1)
+press(64)
+press(65)
 multiplayer = true
 press(64)
 for i=5,7 do

@@ -1,4 +1,5 @@
 require "PZT/Catalog"
+require "PZT/Settings"
 
 PZTActions = {}
 local A = PZTActions
@@ -90,6 +91,7 @@ for _, category in ipairs(PZTCatalog) do
 end
 
 local function resolve(player, row)
+    if row.kind == "setting" then return PZTSettings.resolve(A.preferences(player),row) end
     if row.kind == "power" then return power(player, row) end
     if isMultiplayer() then return nil, "Solo only", "Available in single-player." end
     if row.kind == "editor" then
@@ -142,6 +144,7 @@ end
 function A.execute(player, row, confirmed)
     local option, state = A.resolve(player, row)
     if not option then return state end
+    if row.kind == "setting" then return PZTSettings.apply(A.preferences(player),row) end
     if row.kind == "power" then
         option.setValue({ player = player }, state ~= "ON")
         if isClient() then sendPlayerExtraInfo(player) end

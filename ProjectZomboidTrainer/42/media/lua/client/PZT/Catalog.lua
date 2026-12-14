@@ -58,6 +58,11 @@ PZTCatalog = {
         { "Go3", "Travel to Location 3", "go", "3" },
         { "Return", "Return to Previous Position", "go", "back" },
     } },
+    { name = "Settings", kind = "setting", rows = {
+        { "Key", "Panel Hotkey" },
+        { "Scale", "Panel Size" },
+        { "Opacity", "Background Opacity" },
+    } },
 }
 
 for _, category in ipairs(PZTCatalog) do

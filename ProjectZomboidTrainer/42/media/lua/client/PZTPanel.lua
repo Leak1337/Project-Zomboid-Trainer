@@ -17,17 +17,18 @@ local nav = math.max(136, measure("Favorites") + 40)
 local pinWidth = math.max(64, measure("Unpin") + 18)
 local actionWidth = math.max(116, measure("Unavailable") + 22)
 local first = nav + gap * 2
-local function layout(core)
+local function layout(core, prefs)
+    local scale = PZTSettings.value(prefs,"Scale")/100
     local minRow = metrics:getFontHeight(font) + 12
     local maxRow = math.floor((core:getScreenHeight()-40)/(#PZTCatalog+3))
-    stride = math.max(minRow, math.min(maxRow, metrics:getFontHeight(font)+27))
+    stride = math.max(minRow, math.min(maxRow, math.floor((metrics:getFontHeight(font)+27)*scale)))
     top = stride+32
     local textWidth = 0
     for _, group in ipairs(PZTCatalog) do
         for _, row in ipairs(group.rows) do textWidth = math.max(textWidth, measure(row[2])) end
     end
     local minimum = first+textWidth+actionWidth+pinWidth+76
-    return math.max(minimum, math.min(730,core:getScreenWidth()-16)), top+(#PZTCatalog+2)*stride
+    return math.max(minimum, math.min(math.floor(730*scale),core:getScreenWidth()-16)), top+(#PZTCatalog+2)*stride
 end
 
 local function color(r,g,b) return {r=r, g=g, b=b, a=1} end
@@ -139,6 +140,8 @@ function Panel:pin(b)
     self:filter()
 end
 
+local openPanel
+
 function Panel:activate(b)
     local player = playerNow()
     if player ~= self.owner then return closePanel() end
@@ -151,6 +154,12 @@ function Panel:activate(b)
     if not ok then
         A.report("execute/" .. row[1], message)
         message = "Action failed. See console.txt for details."
+    elseif result == "reopen" then
+        local query = self.search:getText()
+        closePanel()
+        openPanel(player)
+        panel.search:setText(query)
+        return
     elseif result == "close" then
         return closePanel()
     elseif result == "confirm" then
@@ -172,7 +181,7 @@ function Panel:createChildren()
     self.search:setMaxTextLength(64)
     self.search:setPlaceholderText("Search all actions")
     self.search:setClearButton(true)
-    button(self, right-actionWidth, gap, actionWidth, "F6   Close", closePanel)
+    button(self, right-actionWidth, gap, actionWidth, PZTSettings.value(self.prefs,"Key") .. "   Close", closePanel)
     self.tabs[0] = button(self, gap, top, nav, "Favorites", Panel.selectTab, 0)
     self.tabs[0].tooltip = "Actions you pinned for quick access."
     for i, category in ipairs(PZTCatalog) do
@@ -255,16 +264,13 @@ function Panel:prerender()
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.0.2",self.width-gap-measure("v1.0.2"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.0.3",self.width-gap-measure("v1.0.3"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
-local function onKeyPressed(key)
-    if key ~= Keyboard.KEY_F6 then return end
-    if panel then return closePanel() end
-    local player = playerNow()
-    if not player then return end
+openPanel = function(player)
     local core = getCore()
-    local width, height = layout(core)
+    local prefs = A.preferences(player)
+    local width, height = layout(core, prefs)
     local dx = core:getScreenWidth()-width
     local dy = core:getScreenHeight()-height
     local x = math.max(0, math.min(dx, lastX or math.floor(dx/2)))
@@ -272,11 +278,24 @@ local function onKeyPressed(key)
     panel = Panel:new(x, y, width, height)
     panel.owner = player
     panel.changedAt = getTimestampMs()
-    panel.prefs = A.preferences(player)
+    panel.prefs = prefs
     panel.moveWithMouse = true
     panel.backgroundColor = color(0.048,0.067,0.082)
+    panel.backgroundColor.a = PZTSettings.value(prefs,"Opacity")/100
     panel:initialise()
     panel:addToUIManager()
+end
+
+local function onKeyPressed(key)
+    if key ~= Keyboard.KEY_F6 and key ~= Keyboard.KEY_F7 and key ~= Keyboard.KEY_F8
+            and key ~= Keyboard.KEY_F9 then return end
+    local player = playerNow()
+    if not player then return end
+    local wanted = PZTSettings.value(A.preferences(player),"Key")
+    if key ~= Keyboard["KEY_" .. wanted] and not
+            (key == Keyboard.KEY_F6 and isKeyDown(Keyboard.KEY_LCONTROL)) then return end
+    if panel then return closePanel() end
+    openPanel(player)
 end
 
 Events.OnKeyPressed.Add(onKeyPressed)
