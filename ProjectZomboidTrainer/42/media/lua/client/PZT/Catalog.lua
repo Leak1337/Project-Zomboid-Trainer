@@ -83,7 +83,29 @@ PZTCatalog = {
         { "GainWeight", "Weight +1 kg", 1, kind = "weight" },
         { "LoseWeight", "Weight -1 kg", -1, kind = "weight" },
     } },
+    { name = "Health", kind = "health", rows = {
+        { "FullHeal", "Full Heal", "Use the game's full body restoration." },
+        { "AutoHeal", "Auto Heal", "Check once per second and apply full healing for injuries or lost health." },
+        { "StopBleeding", "Stop Bleeding", "Stop current bleeding without removing wounds." },
+        { "EasePain", "Clear Pain", "Reset pain and additional pain. Injuries can cause pain again." },
+        { "CureVirus", "Clear Zombie Infection", "Clear infection, fever and infection timers. Wounds remain." },
+        { "CleanWounds", "Clear Wound Infections", "Clear local wound infections only." },
+        { "CureIllness", "Clear Illness", "Clear cold, sickness, food sickness and poison." },
+    } },
 }
+
+local health = PZTCatalog[#PZTCatalog]
+for _, part in ipairs({
+    {"Head","Head"}, {"Neck","Neck"}, {"Torso_Upper","Upper Torso"}, {"Torso_Lower","Lower Torso"},
+    {"Groin","Groin"}, {"UpperArm_L","Left Upper Arm"}, {"UpperArm_R","Right Upper Arm"},
+    {"ForeArm_L","Left Forearm"}, {"ForeArm_R","Right Forearm"},
+    {"Hand_L","Left Hand"}, {"Hand_R","Right Hand"},
+    {"UpperLeg_L","Left Thigh"}, {"UpperLeg_R","Right Thigh"},
+    {"LowerLeg_L","Left Lower Leg"}, {"LowerLeg_R","Right Lower Leg"},
+    {"Foot_L","Left Foot"}, {"Foot_R","Right Foot"},
+}) do
+    table.insert(health.rows, {"Heal" .. part[1], part[2], part = part[1]})
+end
 
 for _, category in ipairs(PZTCatalog) do
     for _, row in ipairs(category.rows) do

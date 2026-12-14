@@ -2,16 +2,16 @@
 
 <div align="center">
 
-**1.1.0**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
+**1.1.1**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
 
-[**Download the mod**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.1.0/ProjectZomboidTrainer-1.1.0.zip)　 · 　[All releases](https://github.com/Leak1337/Project-Zomboid-Trainer/releases)　 · 　[Changelog](CHANGELOG.md)　 · 　[License](LICENSE)
+[**Download the mod**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.1.1/ProjectZomboidTrainer-1.1.1.zip)　 · 　[All releases](https://github.com/Leak1337/Project-Zomboid-Trainer/releases)　 · 　[Changelog](CHANGELOG.md)　 · 　[License](LICENSE)
 
 </div>
 
 Control your character, manage supplies and explore a test world from one searchable in-game panel. Pin frequently used actions, save three layouts and see which powers are running at a glance.
 
 > [!TIP]
-> **New in 1.1** · Open **Survival** to keep eight character values at their defaults, change your movement modifier or adjust weight. Use **Active** to switch ongoing effects off.
+> **New in 1.1.1** · Open **Health** for full healing, automatic recovery and targeted treatment. Search for a body part such as **Left Hand** to jump directly to it.
 
 ## Quick start
 
@@ -57,6 +57,7 @@ Drag the header to move the panel. Search across categories or choose a tab to c
 | **Tools** | Adjust daylight, vision and hearing or enable the brush and loot tools. | Solo · Server role |
 | **Needs** | Reset six needs once, individually or together. | Solo |
 | **Survival** | Maintain character values, change movement speed and adjust body weight. | Solo |
+| **Health** | Heal the whole character or one body part, treat specific conditions and enable Auto Heal. | Solo |
 | **Editors** | Launch the game's item, vehicle, character, climate, horde and recipe windows. | Solo |
 | **Travel** | Save three locations and return to the last departure point. | Solo |
 | **Favorites** | Pin any entry. Its original permissions still apply. | Both |
@@ -65,6 +66,21 @@ Drag the header to move the panel. Search across categories or choose a tab to c
 
 > [!IMPORTANT]
 > Closing the panel leaves active effects running. **Disable Active Powers** asks for confirmation and includes available powers enabled outside the trainer. It cannot undo edits to items, character weight or the world. Try changes on a test save first.
+
+### Health manager
+
+The first page contains seven actions. Click twice within 4.5 seconds to apply a treatment or enable **Auto Heal**.
+
+| Action | Effect |
+| --- | --- |
+| Full Heal | Runs the game's full body restoration once. |
+| Auto Heal | Checks for injury or health loss once per second and runs full restoration when needed. Disable it in Health or Active. |
+| Stop Bleeding · Clear Pain | Clears current bleeding or pain. Untreated wounds can cause symptoms to return. |
+| Clear Zombie Infection | Resets the infection flags, timers and fever. Keeps local wound infections separate. |
+| Clear Wound Infections | Clears local wound infection levels without treating the zombie virus. |
+| Clear Illness | Resets cold, sickness, food sickness and poison. |
+
+Pages 2–4 list all 17 body parts. The percentage is the part's current health. Confirming restores the selected part. Auto Heal starts off and stops on death or return to the main menu. It can act while the panel is closed and cannot prevent instant death.
 
 ### Survival controls
 
@@ -115,7 +131,7 @@ lua tests/panel.lua "D:/Games/Project-Zomboid/Project Zomboid"
 python tools/package_mod.py
 ```
 
-The optional installation path checks 24 power definitions against the local game. The 1.1.0 tests use a simulated player, UI and permissions. Live gameplay, movement behavior, visual layout and a two-client LAN session still need verification on Build 42.22.2.
+The optional installation path checks 24 power definitions against the local game. The 1.1.1 tests use a simulated player, body parts, UI and permissions. Live gameplay, visual layout and a two-client LAN session still need verification on Build 42.22.2.
 
 </details>
 

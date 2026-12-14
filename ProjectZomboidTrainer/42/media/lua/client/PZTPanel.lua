@@ -47,6 +47,7 @@ local hover = color(0.17,0.42,0.43)
 local glyphs = {
     power = {"00100","10101","10101","10001","01110"},
     stat = {"00100","00100","11111","00100","00100"},
+    health = {"01010","11111","11111","01110","00100"},
     editor = {"11111","10001","11111","10001","11111"},
     travel = {"01110","10001","10101","01010","00100"},
     setting = {"01000","11111","00000","11111","00010"},
@@ -286,7 +287,7 @@ function Panel:prerender()
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.1.0",self.width-gap-measure("v1.1.0"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.1.1",self.width-gap-measure("v1.1.1"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 openPanel = function(player)

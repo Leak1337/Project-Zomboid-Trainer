@@ -45,8 +45,14 @@ end
 Events = {
     OnKeyPressed = { Add = function(fn) press = fn end },
     OnPlayerDeath = { Add = function(fn) table.insert(deaths,fn) end },
-    OnPlayerUpdate = { Add = function(fn) update = fn end },
-    OnMainMenuEnter = { Add = function(fn) menu = fn end }
+    OnPlayerUpdate = { Add = function(fn)
+        local previous = update
+        update = function(p) if previous then previous(p) end fn(p) end
+    end },
+    OnMainMenuEnter = { Add = function(fn)
+        local previous = menu
+        menu = function() if previous then previous() end fn() end
+    end }
 }
 die = function() for _,fn in ipairs(deaths) do fn(player) end end
 ISPanel = { initialise = noop, createChildren = noop, prerender = noop, drawText = noop,
@@ -314,11 +320,48 @@ click(1)
 assert(player.speed == 1)
 menu()
 assert(player.speed == 0.8 and #PZTActions.active(player)==0)
+local body = dofile("tests/health.lua")(player)
+tab(11)
+assert(visible.pages == 4)
+click(1)
+assert(visible.pending and body.heals == 0)
+now = now+5000
+click(1)
+assert(visible.pending and body.heals == 0)
+click(1)
+assert(body.heals == 1)
+click(2)
+click(2)
+assert(visible.rows[2].action.title == "ON")
+update(player)
+assert(body.heals == 1)
+body.parts.Head.health = 60
+now = now+500
+update(player)
+assert(body.heals == 1)
+now = now+500
+update(player)
+assert(body.heals == 2)
+tab(9)
+assert(#visible.results == 2)
+click(1)
+click(1)
+assert(#visible.results == 1)
+tab(11)
+click(2)
+click(2)
+menu()
+assert(#PZTActions.active(player)==0)
 tab(1)
 press(64)
 press(65)
 multiplayer = true
 press(64)
+tab(11)
+for _,row in ipairs(PZTCatalog[11].rows) do
+    assert(PZTActions.execute(player,row,true) == "Solo only")
+end
+assert(body.heals == 2)
 tab(10)
 for _,row in ipairs(PZTCatalog[10].rows) do
     assert(PZTActions.execute(player,row,true) == "Solo only")

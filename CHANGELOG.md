@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 · 2026-12-14
+
+- Added full restoration, optional Auto Heal and separate treatments for bleeding, pain, zombie infection, local infections and illness.
+- Added individual recovery for 17 body parts with current health percentages and confirmation.
+- Integrated Auto Heal into Active and covered multiplayer restrictions in headless tests.
+
 ## 1.1.0 · 2026-12-14
 
 - Added eight single-player survival locks, movement presets and one-kilogram weight adjustments.
