@@ -144,7 +144,7 @@ end
 function A.execute(player, row, confirmed)
     local option, state = A.resolve(player, row)
     if not option then return state end
-    if row.kind == "setting" then return PZTSettings.apply(A.preferences(player),row) end
+    if row.kind == "setting" then return PZTSettings.apply(A.preferences(player),row,confirmed) end
     if row.kind == "power" then
         option.setValue({ player = player }, state ~= "ON")
         if isClient() then sendPlayerExtraInfo(player) end

@@ -226,6 +226,25 @@ ctrl = true
 press(64)
 ctrl = false
 assert(visible)
+tab(8)
+visible.prefs.pins.GodMod = true
+click(5)
+click(5)
+assert(visible.pending)
+click(4)
+assert(not visible.pending and not visible.rows[6].action.enable)
+click(4)
+click(4)
+local location = visible.prefs.places["1"]
+click(7)
+click(7)
+assert(not visible.prefs.pins.GodMod and visible.backgroundColor.a == 1)
+assert(visible.prefs.places["1"] == location)
+click(6)
+click(6)
+assert(visible.prefs.pins.GodMod and visible.backgroundColor.a == 0.9)
+visible.prefs.pins.GodMod = nil
+assert(visible.prefs.profiles.A.pins.GodMod)
 tab(1)
 press(64)
 press(65)

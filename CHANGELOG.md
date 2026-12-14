@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 · 2026-12-14
+
+- Save and restore hotkey, layout, opacity and pins in three slots. Confirm replacements and resets.
+
 ## 1.0.3 · 2026-12-14
 
 - Added F6–F9 selection, a Left Ctrl + F6 recovery shortcut, four layout sizes and background opacity.

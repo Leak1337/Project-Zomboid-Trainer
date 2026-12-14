@@ -62,6 +62,10 @@ PZTCatalog = {
         { "Key", "Panel Hotkey" },
         { "Scale", "Panel Size" },
         { "Opacity", "Background Opacity" },
+        { "Slot", "Profile Slot" },
+        { "Store", "Save Settings and Pins" },
+        { "Load", "Load Settings and Pins" },
+        { "Reset", "Reset Settings and Pins" },
     } },
 }
 
