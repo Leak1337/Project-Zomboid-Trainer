@@ -29,8 +29,9 @@ function getTextManager()
     return { getFontHeight = function() return 16 end,
         MeasureStringX = function(_,_,s) return #s * 8 end }
 end
+local screenW, screenH = 1280,720
 function getCore()
-    return { getScreenWidth = function() return 1280 end, getScreenHeight = function() return 720 end }
+    return { getScreenWidth = function() return screenW end, getScreenHeight = function() return screenH end }
 end
 Events = {
     OnKeyPressed = { Add = function(fn) press = fn end },
@@ -98,6 +99,15 @@ local function search(s) visible.search:setText(s) draw() end
 
 press(1)
 assert(not visible)
+for _, resolution in ipairs({{800,600},{1280,720},{1920,1080}}) do
+    screenW, screenH = resolution[1], resolution[2]
+    press(64)
+    draw()
+    assert(visible.x + visible.width <= screenW and visible.y + visible.height <= screenH)
+    assert(visible.rows[1].action.tooltip and visible.tabs[0].tooltip)
+    press(64)
+end
+screenW,screenH = 1280,720
 player.data.PZT_v1 = { pins = "broken", places = { ["3"] = {x=42,y=5,z=0} } }
 press(64)
 assert(type(visible.prefs.pins) == "table" and visible.prefs.places["3"].x == 42)

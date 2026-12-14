@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 · 2026-12-14
+
+- Added category glyphs, contextual tooltips and a short tab transition.
+- Size the panel from the available screen height and measured labels.
+
 ## 1.0.1 · 2026-12-14
 
 - Recover incomplete preferences while keeping valid pins and travel slots.

@@ -12,12 +12,23 @@ local font = UIFont.Small
 local metrics = getTextManager()
 local function measure(s) return metrics:MeasureStringX(font, s) end
 local gap = 16
-local stride = math.max(43, metrics:getFontHeight(font) + 22)
-local nav = math.max(136, measure("Favorites") + 32)
+local stride, top
+local nav = math.max(136, measure("Favorites") + 40)
 local pinWidth = math.max(64, measure("Unpin") + 18)
 local actionWidth = math.max(116, measure("Unavailable") + 22)
-local top = stride + 32
 local first = nav + gap * 2
+local function layout(core)
+    local minRow = metrics:getFontHeight(font) + 12
+    local maxRow = math.floor((core:getScreenHeight()-40)/(#PZTCatalog+3))
+    stride = math.max(minRow, math.min(maxRow, metrics:getFontHeight(font)+27))
+    top = stride+32
+    local textWidth = 0
+    for _, group in ipairs(PZTCatalog) do
+        for _, row in ipairs(group.rows) do textWidth = math.max(textWidth, measure(row[2])) end
+    end
+    local minimum = first+textWidth+actionWidth+pinWidth+76
+    return math.max(minimum, math.min(730,core:getScreenWidth()-16)), top+(#PZTCatalog+2)*stride
+end
 
 local function color(r,g,b) return {r=r, g=g, b=b, a=1} end
 local dark = color(0.06,0.085,0.105)
@@ -26,6 +37,25 @@ local neutral = color(0.16,0.21,0.25)
 local teal = color(0.055,0.38,0.32)
 local amber = color(0.58,0.31,0.09)
 local hover = color(0.17,0.42,0.43)
+
+-- Five-pixel glyphs scale without textures or a custom font.
+local glyphs = {
+    power = {"00100","10101","10101","10001","01110"},
+    stat = {"00100","00100","11111","00100","00100"},
+    editor = {"11111","10001","11111","10001","11111"},
+    travel = {"01110","10001","10101","01010","00100"},
+    setting = {"01000","11111","00000","11111","00010"},
+}
+local function icon(self, kind, x, y, bright)
+    local glyph = glyphs[kind] or glyphs.power
+    for line, pixels in ipairs(glyph) do
+        for col=1,5 do
+            if pixels:sub(col,col) == "1" then
+                self:drawRect(x+2*col,y+2*line,2,2,bright and 1 or 0.74,0.4,0.91,0.8)
+            end
+        end
+    end
+end
 
 local function playerNow()
     local player = getSpecificPlayer(0)
@@ -87,6 +117,7 @@ end
 
 function Panel:selectTab(b)
     selected = b.index
+    self.changedAt = getTimestampMs()
     self.search:setText("")
     self.search:unfocus()
     self.page = 1
@@ -143,8 +174,10 @@ function Panel:createChildren()
     self.search:setClearButton(true)
     button(self, right-actionWidth, gap, actionWidth, "F6   Close", closePanel)
     self.tabs[0] = button(self, gap, top, nav, "Favorites", Panel.selectTab, 0)
+    self.tabs[0].tooltip = "Actions you pinned for quick access."
     for i, category in ipairs(PZTCatalog) do
         self.tabs[i] = button(self, gap, top+i*stride, nav, category.name, Panel.selectTab, i)
+        self.tabs[i].tooltip = category.name .. "  /  " .. #category.rows .. " actions"
     end
     for i=1,size do
         local y = top + (i-1)*stride
@@ -174,12 +207,14 @@ function Panel:drawRow(slot, row, i)
     if self.pending == row and not option then self:resetFeedback() end
     local active = state == "ON"
     if active then self:drawRect(first,y,3,stride-8,1,0.18,0.84,0.68) end
-    self:drawText(row[2],first+12,y+(stride-8-metrics:getFontHeight(font))/2,0.93,0.96,0.98,1,font)
+    icon(self,row.kind,first+8,y+math.floor((stride-8)/2)-7,active)
+    self:drawText(row[2],first+30,y+(stride-8-metrics:getFontHeight(font))/2,0.93,0.96,0.98,1,font)
     local pending = self.pending == row and option ~= nil
     style(action, pending and "Confirm" or state, option ~= nil,
         pending and amber or active and teal or neutral)
-    action.tooltip = hint
+    action.tooltip = hint or ("Toggle " .. row[2] .. " for your character.")
     local pinned = self.prefs.pins[row[1]]
+    pin.tooltip = pinned and "Remove from Favorites" or "Add to Favorites"
     style(pin, pinned and "Unpin" or "Pin", true, pinned and teal or neutral)
 end
 
@@ -192,7 +227,9 @@ function Panel:prerender()
         self:filter()
     end
     if self.message and getTimestampMs() >= self.untilTime then self:resetFeedback() end
-    self:drawRect(0,0,self.width,3,1,0.16,0.78,0.63)
+    local progress = math.min(1,(getTimestampMs()-self.changedAt)/180)
+    self:drawRect(0,0,self.width*progress,3,1,0.16,0.78,0.63)
+    self:drawRect(first-9,top,1,(#PZTCatalog+1)*stride-8,0.7,0.23,0.33,0.37)
     self:drawText("Zomboid Trainer",gap,19,0.94,0.98,1,1,UIFont.Medium)
     for i=0,#PZTCatalog do
         self.tabs[i].backgroundColor = self.query == "" and selected == i and teal or stripe
@@ -213,12 +250,12 @@ function Panel:prerender()
     if paging then label = label .. "    /    Page " .. self.page .. " of " .. self.pages end
     self:drawText(label,first+10,top+stride*size+8,0.71,0.79,0.83,1,font)
     local mode = isMultiplayer() and "Multiplayer   /   Server permissions apply" or "Single-player"
-    if selected == #PZTCatalog and self.query == "" and not isMultiplayer() then
+    if selected > 0 and PZTCatalog[selected].kind == "travel" and self.query == "" and not isMultiplayer() then
         mode = "Position   " .. math.floor(self.owner:getX()) .. ", " ..
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.0.1",self.width-gap-measure("v1.0.1"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.0.2",self.width-gap-measure("v1.0.2"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 local function onKeyPressed(key)
@@ -227,14 +264,14 @@ local function onKeyPressed(key)
     local player = playerNow()
     if not player then return end
     local core = getCore()
-    local width = math.max(690, first+measure("Return to Previous Position")+actionWidth+pinWidth+64)
-    local height = top + (#PZTCatalog+2)*stride
+    local width, height = layout(core)
     local dx = core:getScreenWidth()-width
     local dy = core:getScreenHeight()-height
     local x = math.max(0, math.min(dx, lastX or math.floor(dx/2)))
     local y = math.max(0, math.min(dy, lastY or math.floor(dy/2)))
     panel = Panel:new(x, y, width, height)
     panel.owner = player
+    panel.changedAt = getTimestampMs()
     panel.prefs = A.preferences(player)
     panel.moveWithMouse = true
     panel.backgroundColor = color(0.048,0.067,0.082)
