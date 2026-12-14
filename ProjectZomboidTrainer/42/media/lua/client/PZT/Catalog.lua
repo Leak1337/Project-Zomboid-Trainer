@@ -67,6 +67,9 @@ PZTCatalog = {
         { "Load", "Load Settings and Pins" },
         { "Reset", "Reset Settings and Pins" },
     } },
+    { name = "Active", kind = "active", rows = {
+        { "StopAll", "Disable Active Powers" },
+    } },
 }
 
 for _, category in ipairs(PZTCatalog) do

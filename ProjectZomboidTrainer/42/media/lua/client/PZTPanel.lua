@@ -7,6 +7,10 @@ local Panel = ISPanel:derive("PZTPanel")
 local A = PZTActions
 local panel, lastX, lastY
 local selected = 1
+local activeTab
+for i, category in ipairs(PZTCatalog) do
+    if category.kind == "active" then activeTab = i end
+end
 local size = 7
 local font = UIFont.Small
 local metrics = getTextManager()
@@ -96,11 +100,11 @@ function Panel:resetFeedback()
     self.message = nil
 end
 
-function Panel:filter()
+function Panel:filter(refresh)
     local query = string.lower(self.search:getText())
-    if self.query == query then return end
+    if self.query == query and not refresh then return end
     self.query = query
-    self:resetFeedback()
+    if not refresh then self:resetFeedback() end
     local results = {}
     for i, category in ipairs(PZTCatalog) do
         for _, row in ipairs(category.rows) do
@@ -110,6 +114,10 @@ function Panel:filter()
                 table.insert(results, row)
             end
         end
+    end
+    if selected == activeTab and query == "" then
+        for _, row in ipairs(A.active(self.owner)) do table.insert(results,row) end
+        self.refreshAt = getTimestampMs()+500
     end
     self.results = results
     self.pages = math.max(1, math.ceil(#results / size))
@@ -147,6 +155,10 @@ function Panel:activate(b)
     if player ~= self.owner then return closePanel() end
     local row = b.row
     if not row or not b.enable then return end
+    if selected == activeTab and self.query == "" and row.kind ~= "active" then
+        local _, state = A.resolve(player,row)
+        if state ~= "ON" then return self:filter(true) end
+    end
     local now = getTimestampMs()
     local confirmed = self.pending == row and now < self.untilTime
     self:resetFeedback()
@@ -167,6 +179,7 @@ function Panel:activate(b)
     end
     self.message = message
     self.untilTime = now + 4500
+    if selected == activeTab and self.query == "" then self:filter(true) end
 end
 
 function Panel:createChildren()
@@ -236,6 +249,9 @@ function Panel:prerender()
         self:filter()
     end
     if self.message and getTimestampMs() >= self.untilTime then self:resetFeedback() end
+    if selected == activeTab and self.query == "" and getTimestampMs() >= self.refreshAt then
+        self:filter(true)
+    end
     local progress = math.min(1,(getTimestampMs()-self.changedAt)/180)
     self:drawRect(0,0,self.width*progress,3,1,0.16,0.78,0.63)
     self:drawRect(first-9,top,1,(#PZTCatalog+1)*stride-8,0.7,0.23,0.33,0.37)
@@ -256,6 +272,7 @@ function Panel:prerender()
     style(self.prev, "<", self.page > 1, neutral)
     style(self.next, ">", self.page < self.pages, neutral)
     local label = #self.results == 1 and "1 action" or (#self.results .. " actions")
+    if selected == activeTab and self.query == "" then label = (#self.results-1) .. " active" end
     if paging then label = label .. "    /    Page " .. self.page .. " of " .. self.pages end
     self:drawText(label,first+10,top+stride*size+8,0.71,0.79,0.83,1,font)
     local mode = isMultiplayer() and "Multiplayer   /   Server permissions apply" or "Single-player"
@@ -264,7 +281,7 @@ function Panel:prerender()
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.0.4",self.width-gap-measure("v1.0.4"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.0.5",self.width-gap-measure("v1.0.5"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 openPanel = function(player)
@@ -292,6 +309,11 @@ local function onKeyPressed(key)
     local player = playerNow()
     if not player then return end
     local wanted = PZTSettings.value(A.preferences(player),"Key")
+    if isKeyDown(Keyboard.KEY_LCONTROL) and (key == Keyboard.KEY_F7 or key == Keyboard.KEY_F8) then
+        if not panel then openPanel(player) end
+        panel:selectTab(panel.tabs[key == Keyboard.KEY_F7 and 0 or activeTab])
+        return
+    end
     if key ~= Keyboard["KEY_" .. wanted] and not
             (key == Keyboard.KEY_F6 and isKeyDown(Keyboard.KEY_LCONTROL)) then return end
     if panel then return closePanel() end

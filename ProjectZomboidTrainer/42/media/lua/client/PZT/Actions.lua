@@ -91,6 +91,9 @@ for _, category in ipairs(PZTCatalog) do
 end
 
 local function resolve(player, row)
+    if row.kind == "active" then
+        return true, "Disable", "Turn off all active powers available to your role, including powers enabled outside the trainer."
+    end
     if row.kind == "setting" then return PZTSettings.resolve(A.preferences(player),row) end
     if row.kind == "power" then return power(player, row) end
     if isMultiplayer() then return nil, "Solo only", "Available in single-player." end
@@ -141,9 +144,42 @@ function A.resolve(player, row)
 end
 
 -- Recheck permissions and current state at click time, including pinned results.
+function A.active(player)
+    local rows = {}
+    for _, category in ipairs(PZTCatalog) do
+        for _, row in ipairs(category.rows) do
+            if row.kind == "power" then
+                local option, state = A.resolve(player,row)
+                if option and state == "ON" then table.insert(rows,row) end
+            end
+        end
+    end
+    return rows
+end
+
+local function disable(player,row)
+    local option, state = A.resolve(player,row)
+    if not option or state ~= "ON" then return false end
+    option.setValue({player=player},false)
+    return true
+end
+
 function A.execute(player, row, confirmed)
     local option, state = A.resolve(player, row)
     if not option then return state end
+    if row.kind == "active" then
+        local active = A.active(player)
+        if #active == 0 then return "No available powers are active." end
+        if not confirmed then return "Click again to disable all available active powers.", "confirm" end
+        local count = 0
+        for _, item in ipairs(active) do
+            local ok, changed = pcall(disable,player,item)
+            if not ok then A.report("disable/" .. item[1],changed)
+            elseif changed then count = count+1 end
+        end
+        if count > 0 and isClient() then sendPlayerExtraInfo(player) end
+        return "Disabled " .. count .. " of " .. #active .. " powers."
+    end
     if row.kind == "setting" then return PZTSettings.apply(A.preferences(player),row,confirmed) end
     if row.kind == "power" then
         option.setValue({ player = player }, state ~= "ON")

@@ -1,6 +1,6 @@
 # Project Zomboid Trainer
 
-**1.0.4** · Build 42.22 · Windows · Single-player and role-based multiplayer
+**1.0.5** · Build 42.22 · Windows · Single-player and role-based multiplayer
 
 Press **F6** in a loaded game to open or close the trainer. Drag the header to move it. Search across all 44 entries or use **Pin** to keep frequent actions in **Favorites**. Selecting a category clears the search.
 
@@ -12,6 +12,8 @@ Press **F6** in a loaded game to open or close the trainer. Drag the header to m
 4. Try the trainer in a test world first. Character, item and world changes can persist in your save.
 
 ## Panel guide
+
+**Left Ctrl + F7** opens Favorites. **Left Ctrl + F8** opens Active. Bulk disable includes available powers switched on outside the trainer.
 
 Use **Settings → Profile Slot** to choose A, B or C. Profiles exclude powers and travel coordinates.
 

@@ -245,6 +245,22 @@ click(6)
 assert(visible.prefs.pins.GodMod and visible.backgroundColor.a == 0.9)
 visible.prefs.pins.GodMod = nil
 assert(visible.prefs.profiles.A.pins.GodMod)
+ctrl = true
+press(65)
+draw()
+assert(#visible.results == 0)
+player.values.GodMod,player.values.Invisible = true,true
+press(66)
+ctrl = false
+draw()
+assert(#visible.results == 3)
+player.values.GodMod = false
+click(2)
+assert(not player.values.GodMod and #visible.results == 2)
+click(1)
+assert(visible.pending and player.values.Invisible)
+click(1)
+assert(not player.values.Invisible and #visible.results == 1)
 tab(1)
 press(64)
 press(65)
@@ -264,6 +280,14 @@ click(1)
 allowed = nil
 click(1)
 assert(player.values.GodMod and updates == 1)
+allowed = "GodMod"
+player.values.Invisible = true
+tab(9)
+assert(#visible.results == 2)
+click(1)
+click(1)
+assert(not player.values.GodMod and player.values.Invisible and updates == 2)
+tab(1)
 ISAdminPowerUI = nil
 draw()
 assert(not visible.rows[1].action.enable)

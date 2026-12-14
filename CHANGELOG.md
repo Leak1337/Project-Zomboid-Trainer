@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 · 2026-12-14
+
+- Added the Active view, confirmed bulk deactivation and shortcuts to Favorites and Active.
+
 ## 1.0.4 · 2026-12-14
 
 - Save and restore hotkey, layout, opacity and pins in three slots. Confirm replacements and resets.
