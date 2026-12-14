@@ -113,3 +113,7 @@ for _, category in ipairs(PZTCatalog) do
         row.search = string.lower(category.name .. " " .. row[2] .. " " .. row[1])
     end
 end
+
+-- Populate the two registries only after the game has finished loading its scripts.
+table.insert(PZTCatalog, {name="Skills",kind="skills",rows={}})
+table.insert(PZTCatalog, {name="Traits",kind="traits",rows={}})

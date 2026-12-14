@@ -29,7 +29,9 @@ local function layout(core, prefs)
     top = stride+32
     local textWidth = 0
     for _, group in ipairs(PZTCatalog) do
-        for _, row in ipairs(group.rows) do textWidth = math.max(textWidth, measure(row[2])) end
+        for _, row in ipairs(group.rows) do
+            if not row.trait and not row.skill then textWidth = math.max(textWidth, measure(row[2])) end
+        end
     end
     local minimum = first+textWidth+actionWidth+pinWidth+76
     return math.max(minimum, math.min(math.floor(730*scale),core:getScreenWidth()-16)), top+(#PZTCatalog+2)*stride
@@ -48,6 +50,7 @@ local glyphs = {
     power = {"00100","10101","10101","10001","01110"},
     stat = {"00100","00100","11111","00100","00100"},
     health = {"01010","11111","11111","01110","00100"},
+    character = {"00100","01110","00100","01110","11111"},
     editor = {"11111","10001","11111","10001","11111"},
     travel = {"01110","10001","10101","01010","00100"},
     setting = {"01000","11111","00000","11111","00010"},
@@ -98,6 +101,7 @@ end
 
 function Panel:resetFeedback()
     self.pending = nil
+    self.pendingState = nil
     self.message = nil
 end
 
@@ -105,6 +109,7 @@ function Panel:filter(refresh)
     local query = string.lower(self.search:getText())
     if self.query == query and not refresh then return end
     self.query = query
+    self.detail = nil
     if not refresh then self:resetFeedback() end
     local results = {}
     for i, category in ipairs(PZTCatalog) do
@@ -157,6 +162,10 @@ function Panel:activate(b)
     local row = b.row
     if not row or not b.enable then return end
     if selected == activeTab and self.query == "" and row.kind ~= "active" then
+        if row[1] == "XPBoost" then
+            PZTCharacter.stop(player)
+            return self:filter(true)
+        end
         if row.kind == "speed" then
             PZTSurvival.stop(player,row)
             return self:filter(true)
@@ -166,11 +175,23 @@ function Panel:activate(b)
     end
     local now = getTimestampMs()
     local confirmed = self.pending == row and now < self.untilTime
+    if confirmed and row.trait then
+        local _, current = A.resolve(player,row)
+        confirmed = self.pendingState == current
+    end
     self:resetFeedback()
     local ok, message, result = pcall(A.execute, player, row, confirmed)
     if not ok then
         A.report("execute/" .. row[1], message)
         message = "Action failed. See console.txt for details."
+    elseif result == "details" then
+        self.detail, self.returnPage = row.skill, self.page
+        self.results = PZTCharacter.details(row)
+        self.pages, self.page = 1, 1
+        return
+    elseif result == "back" then
+        self.page, self.query = self.returnPage, nil
+        return self:filter()
     elseif result == "reopen" then
         local query = self.search:getText()
         closePanel()
@@ -181,6 +202,10 @@ function Panel:activate(b)
         return closePanel()
     elseif result == "confirm" then
         self.pending = row
+        if row.trait then
+            local _, current = A.resolve(player,row)
+            self.pendingState = current
+        end
     end
     self.message = message
     self.untilTime = now + 4500
@@ -225,22 +250,39 @@ function Panel:drawRow(slot, row, i)
         slot.initialized = true
         action.row, pin.row = row, row
         action:setVisible(row ~= nil)
-        pin:setVisible(row ~= nil)
+        pin:setVisible(row ~= nil and not row.detail)
     end
     if not row then return end
     local y = top+(i-1)*stride
     self:drawRect(first,y,self.width-first-gap,stride-8,1,stripe.r,stripe.g,stripe.b)
     local option, state, hint = A.resolve(self.owner, row)
     if self.pending == row and not option then self:resetFeedback() end
-    local active = state == "ON" or PZTSurvival.enabled(self.owner,row)
+    local active = state == "ON" or PZTSurvival.enabled(self.owner,row) or PZTCharacter.enabled(self.owner,row)
     if active then self:drawRect(first,y,3,stride-8,1,0.18,0.84,0.68) end
     icon(self,row.kind,first+8,y+math.floor((stride-8)/2)-7,active)
-    self:drawText(row[2],first+30,y+(stride-8-metrics:getFontHeight(font))/2,0.93,0.96,0.98,1,font)
+    if not slot.label or slot.labelSource ~= row then
+        slot.labelSource, slot.label = row, row[2]
+        local limit = self.width - first - gap - actionWidth - pinWidth - 48
+        if measure(slot.label) > limit then
+            local clipped = ""
+            for index=1,#row[2] do
+                local ch = string.sub(row[2],index,index)
+                if measure(clipped .. ch .. "...") > limit then break end
+                clipped = clipped .. ch
+            end
+            slot.label = clipped .. "..."
+        end
+    end
+    self:drawText(slot.label,first+30,y+(stride-8-metrics:getFontHeight(font))/2,0.93,0.96,0.98,1,font)
     local pending = self.pending == row and option ~= nil
     local stopSpeed = selected == activeTab and self.query == "" and row.kind == "speed"
     style(action, pending and "Confirm" or stopSpeed and "Restore" or state, option ~= nil,
         pending and amber or active and teal or neutral)
     action.tooltip = stopSpeed and "Restore the original movement modifier." or hint or ("Toggle " .. row[2] .. " for your character.")
+    if row[1] == "XPBoost" and selected == activeTab and self.query == "" then
+        action.tooltip = "Restore normal XP rewards."
+    end
+    if slot.label ~= row[2] then action.tooltip = row[2] .. " / " .. action.tooltip end
     local pinned = self.prefs.pins[row[1]]
     pin.tooltip = pinned and "Remove from Favorites" or "Add to Favorites"
     style(pin, pinned and "Unpin" or "Pin", true, pinned and teal or neutral)
@@ -280,6 +322,10 @@ function Panel:prerender()
     local label = #self.results == 1 and "1 action" or (#self.results .. " actions")
     if selected == activeTab and self.query == "" then label = (#self.results-1) .. " active" end
     if paging then label = label .. "    /    Page " .. self.page .. " of " .. self.pages end
+    if self.detail then
+        label = self.detail:getName() .. "   /   Level " .. self.owner:getPerkLevel(self.detail) ..
+            "   /   " .. math.floor(self.owner:getXp():getXP(self.detail)) .. " XP"
+    end
     self:drawText(label,first+10,top+stride*size+8,0.71,0.79,0.83,1,font)
     local mode = isMultiplayer() and "Multiplayer   /   Server permissions apply" or "Single-player"
     if selected > 0 and PZTCatalog[selected].kind == "travel" and self.query == "" and not isMultiplayer() then
@@ -287,10 +333,11 @@ function Panel:prerender()
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.1.1",self.width-gap-measure("v1.1.1"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.1.2",self.width-gap-measure("v1.1.2"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 openPanel = function(player)
+    PZTCharacter.load()
     local core = getCore()
     local prefs = A.preferences(player)
     local width, height = layout(core, prefs)

@@ -2,6 +2,7 @@ require "PZT/Catalog"
 require "PZT/Settings"
 require "PZT/Survival"
 require "PZT/Health"
+require "PZT/Character"
 
 PZTActions = {}
 local A = PZTActions
@@ -100,6 +101,7 @@ local function resolve(player, row)
     if row.kind == "power" then return power(player, row) end
     if isMultiplayer() then return nil, "Solo only", "Available in single-player." end
     if row.kind == "health" then return PZTHealth.resolve(player,row) end
+    if row.kind == "character" then return PZTCharacter.resolve(player,row) end
     if row.kind == "speed" or row.kind == "lock" or row.kind == "weight" then
         return PZTSurvival.resolve(player,row)
     end
@@ -157,7 +159,7 @@ function A.active(player)
             if row.kind == "power" then
                 local option, state = A.resolve(player,row)
                 if option and state == "ON" then table.insert(rows,row) end
-            elseif PZTSurvival.enabled(player,row) or PZTHealth.enabled(player,row) then
+            elseif PZTSurvival.enabled(player,row) or PZTHealth.enabled(player,row) or PZTCharacter.enabled(player,row) then
                 table.insert(rows,row)
             end
         end
@@ -166,6 +168,7 @@ function A.active(player)
 end
 
 local function disable(player,row)
+    if row.kind == "character" then return PZTCharacter.stop(player) end
     if row.kind == "health" then return PZTHealth.stop(player) end
     if row.kind ~= "power" then return PZTSurvival.stop(player,row) end
     local option, state = A.resolve(player,row)
@@ -178,6 +181,7 @@ function A.execute(player, row, confirmed)
     local option, state = A.resolve(player, row)
     if not option then return state end
     if row.kind == "health" then return PZTHealth.apply(player,row,option,confirmed) end
+    if row.kind == "character" then return PZTCharacter.apply(player,row,option,state,confirmed) end
     if row.kind == "speed" or row.kind == "lock" or row.kind == "weight" then
         return PZTSurvival.apply(player,row,option)
     end

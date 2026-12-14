@@ -43,6 +43,7 @@ function getCore()
     return { getScreenWidth = function() return screenW end, getScreenHeight = function() return screenH end }
 end
 Events = {
+    AddXP = { Add = function(fn) player.onXP = fn end },
     OnKeyPressed = { Add = function(fn) press = fn end },
     OnPlayerDeath = { Add = function(fn) table.insert(deaths,fn) end },
     OnPlayerUpdate = { Add = function(fn)
@@ -83,6 +84,7 @@ end
 for _, name in ipairs({"ISPanel","ISButton","ISTextEntryBox"}) do package.loaded["ISUI/"..name] = true end
 package.path = "ProjectZomboidTrainer/42/media/lua/client/?.lua;" .. package.path
 require "PZTPanel"
+local character = dofile("tests/character.lua")(player)
 CharacterStat = { PANIC = "PANIC", TEMPERATURE = "TEMPERATURE" }
 ISAdminPowerUI = { OptionById = {} }
 local function register(id)
@@ -321,6 +323,7 @@ assert(player.speed == 1)
 menu()
 assert(player.speed == 0.8 and #PZTActions.active(player)==0)
 local body = dofile("tests/health.lua")(player)
+character(tab,click,search,draw,function() return visible end,menu)
 tab(11)
 assert(visible.pages == 4)
 click(1)
@@ -357,6 +360,11 @@ press(64)
 press(65)
 multiplayer = true
 press(64)
+for i=12,13 do
+    for _,row in ipairs(PZTCatalog[i].rows) do
+        assert(PZTActions.execute(player,row,true) == "Solo only")
+    end
+end
 tab(11)
 for _,row in ipairs(PZTCatalog[11].rows) do
     assert(PZTActions.execute(player,row,true) == "Solo only")

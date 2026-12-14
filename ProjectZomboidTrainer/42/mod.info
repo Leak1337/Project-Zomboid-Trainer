@@ -1,4 +1,4 @@
 name=Project Zomboid Trainer
 id=ProjectZomboidTrainer
-description=Version 1.1.1. Press F6 for player powers, survival controls, profiles and travel. Multiplayer powers require server permissions.
+description=Version 1.1.2. Press F6 for player powers, health, skills, traits and travel. Multiplayer powers require server permissions.
 versionMin=42.22

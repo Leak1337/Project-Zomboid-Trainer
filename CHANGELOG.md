@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 · Unreleased
+
+- Added searchable single-player skill and trait editors with confirmation and conflict checks.
+- Added three minimum-level presets, a max-all action and an XP multiplier for positive rewards.
+- Added regression tests for recursive XP events, per-skill limits and multiplayer restrictions.
+
 ## 1.1.1 · 2026-12-14
 
 - Added full restoration, optional Auto Heal and separate treatments for bleeding, pain, zombie infection, local infections and illness.
