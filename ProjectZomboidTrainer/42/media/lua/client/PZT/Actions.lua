@@ -1,5 +1,6 @@
 require "PZT/Catalog"
 require "PZT/Settings"
+require "PZT/Survival"
 
 PZTActions = {}
 local A = PZTActions
@@ -97,6 +98,9 @@ local function resolve(player, row)
     if row.kind == "setting" then return PZTSettings.resolve(A.preferences(player),row) end
     if row.kind == "power" then return power(player, row) end
     if isMultiplayer() then return nil, "Solo only", "Available in single-player." end
+    if row.kind == "speed" or row.kind == "lock" or row.kind == "weight" then
+        return PZTSurvival.resolve(player,row)
+    end
     if row.kind == "editor" then
         local launch = editor(row)
         if launch then return launch, "Open", row[3] end
@@ -151,6 +155,8 @@ function A.active(player)
             if row.kind == "power" then
                 local option, state = A.resolve(player,row)
                 if option and state == "ON" then table.insert(rows,row) end
+            elseif PZTSurvival.enabled(player,row) then
+                table.insert(rows,row)
             end
         end
     end
@@ -158,6 +164,7 @@ function A.active(player)
 end
 
 local function disable(player,row)
+    if row.kind ~= "power" then return PZTSurvival.stop(player,row) end
     local option, state = A.resolve(player,row)
     if not option or state ~= "ON" then return false end
     option.setValue({player=player},false)
@@ -167,6 +174,9 @@ end
 function A.execute(player, row, confirmed)
     local option, state = A.resolve(player, row)
     if not option then return state end
+    if row.kind == "speed" or row.kind == "lock" or row.kind == "weight" then
+        return PZTSurvival.apply(player,row,option)
+    end
     if row.kind == "active" then
         local active = A.active(player)
         if #active == 0 then return "No available powers are active." end

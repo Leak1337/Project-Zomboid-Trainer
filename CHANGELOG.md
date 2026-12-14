@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 · 2026-12-14
+
+- Added eight single-player survival locks, movement presets and one-kilogram weight adjustments.
+- Integrated temporary effects into Active and restored the original movement modifier when disabled.
+- Updated the installation guide, shortcut reference and multiplayer permission notes.
+- Verified headless behavior with a simulated player and checked the 24 game power definitions against Build 42.22.2.
+
 ## 1.0.5 · 2026-12-14
 
 - Added the Active view, confirmed bulk deactivation and shortcuts to Favorites and Active.

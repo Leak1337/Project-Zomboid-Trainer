@@ -70,11 +70,24 @@ PZTCatalog = {
     { name = "Active", kind = "active", rows = {
         { "StopAll", "Disable Active Powers" },
     } },
+    { name = "Survival", rows = {
+        { "KeepFed", "No Hunger", "HUNGER", kind = "lock" },
+        { "Hydrate", "No Thirst", "THIRST", kind = "lock" },
+        { "StayAwake", "No Fatigue", "FATIGUE", kind = "lock" },
+        { "StayCalm", "No Panic", "PANIC", kind = "lock" },
+        { "StayHappy", "No Unhappiness", "UNHAPPINESS", kind = "lock" },
+        { "StayBusy", "No Boredom", "BOREDOM", kind = "lock" },
+        { "Relax", "No Stress", "STRESS", kind = "lock" },
+        { "Thermal", "Normal Temperature", "TEMPERATURE", kind = "lock" },
+        { "Movement", "Movement Speed", kind = "speed" },
+        { "GainWeight", "Weight +1 kg", 1, kind = "weight" },
+        { "LoseWeight", "Weight -1 kg", -1, kind = "weight" },
+    } },
 }
 
 for _, category in ipairs(PZTCatalog) do
     for _, row in ipairs(category.rows) do
-        row.kind = category.kind or "power"
+        row.kind = row.kind or category.kind or "power"
         row.search = string.lower(category.name .. " " .. row[2] .. " " .. row[1])
     end
 end

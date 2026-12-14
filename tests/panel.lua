@@ -1,5 +1,6 @@
 -- Run from the repository root. Optionally supply the game directory as arg[1].
-local visible, press, die, allowed, opened
+local visible, press, die, allowed, opened, update, menu
+local deaths = {}
 local multiplayer, updates, now = false, 0, 1000
 local player = { stats = {}, values = {}, data = {}, x = 10.5, y = 52.3, z = 1 }
 local function noop() end
@@ -7,6 +8,12 @@ function player:isDead() return self.dead end
 function player:getRole() return self end
 function player:hasCapability(cap) return cap == allowed end
 function player:getStats() return self end
+function player:reset(id) self.stats[id] = id == "TEMPERATURE" and 37 or 0 end
+function player:getNutrition() return self end
+function player:getWeight() return self.weight end
+function player:setWeight(value) self.weight = value end
+function player:getSpeedMod() return self.speed end
+function player:setSpeedMod(value) self.speed = value end
 function player:set(stat, value) self.stats[stat] = value end
 function player:getModData() return self.data end
 function player:getX() return self.x end
@@ -37,8 +44,11 @@ function getCore()
 end
 Events = {
     OnKeyPressed = { Add = function(fn) press = fn end },
-    OnPlayerDeath = { Add = function(fn) die = fn end }
+    OnPlayerDeath = { Add = function(fn) table.insert(deaths,fn) end },
+    OnPlayerUpdate = { Add = function(fn) update = fn end },
+    OnMainMenuEnter = { Add = function(fn) menu = fn end }
 }
+die = function() for _,fn in ipairs(deaths) do fn(player) end end
 ISPanel = { initialise = noop, createChildren = noop, prerender = noop, drawText = noop,
     drawRect = noop, addChild = noop, getX = player.getX, getY = player.getY }
 function ISPanel:derive() return setmetatable({}, { __index = self }) end
@@ -67,7 +77,7 @@ end
 for _, name in ipairs({"ISPanel","ISButton","ISTextEntryBox"}) do package.loaded["ISUI/"..name] = true end
 package.path = "ProjectZomboidTrainer/42/media/lua/client/?.lua;" .. package.path
 require "PZTPanel"
-CharacterStat = {}
+CharacterStat = { PANIC = "PANIC", TEMPERATURE = "TEMPERATURE" }
 ISAdminPowerUI = { OptionById = {} }
 local function register(id)
     assert(not ISAdminPowerUI.OptionById[id])
@@ -153,7 +163,9 @@ for i=1,6 do
     player.stats[id] = 1
 end
 click(7)
-for id in pairs(CharacterStat) do assert(player.stats[id] == 0) end
+for id in pairs(CharacterStat) do
+    if id ~= "PANIC" and id ~= "TEMPERATURE" then assert(player.stats[id] == 0) end
+end
 for i,row in ipairs(PZTCatalog[6].rows) do
     tab(6)
     click(i)
@@ -261,11 +273,57 @@ click(1)
 assert(visible.pending and player.values.Invisible)
 click(1)
 assert(not player.values.Invisible and #visible.results == 1)
+player.weight,player.speed = 80,0.8
+tab(10)
+assert(visible.pages == 2)
+for i=1,7 do click(i) end
+visible.next:click()
+draw()
+click(1)
+assert(player.stats.TEMPERATURE == 37)
+click(2)
+assert(player.speed == 1)
+click(2)
+assert(math.abs(player.speed-1.2)<0.001)
+click(3)
+assert(player.weight == 81)
+click(4)
+assert(player.weight == 80)
+player.weight = 130
+draw()
+assert(not visible.rows[3].action.enable)
+press(65)
+player.stats.HUNGER,player.stats.PANIC,player.speed = 1,70,0.8
+now = now+300
+update(player)
+assert(player.stats.HUNGER == 0 and player.stats.PANIC == 0 and math.abs(player.speed-1.2)<0.001)
+press(65)
+tab(9)
+assert(#visible.results == 10)
+click(1)
+click(1)
+assert(player.speed == 0.8 and #visible.results == 1)
+player.stats.HUNGER = 1
+now = now+300
+update(player)
+assert(player.stats.HUNGER == 1)
+tab(10)
+click(1)
+search("Movement Speed")
+click(1)
+assert(player.speed == 1)
+menu()
+assert(player.speed == 0.8 and #PZTActions.active(player)==0)
 tab(1)
 press(64)
 press(65)
 multiplayer = true
 press(64)
+tab(10)
+for _,row in ipairs(PZTCatalog[10].rows) do
+    assert(PZTActions.execute(player,row,true) == "Solo only")
+end
+assert(player.speed == 0.8 and player.weight == 130)
 for i=5,7 do
     tab(i)
     for _,row in ipairs(PZTCatalog[i].rows) do
@@ -295,7 +353,7 @@ player.dead = true
 die()
 press(64)
 assert(not visible)
-print("Panel, permissions, search, pins, needs, editors and travel passed")
+print("Panel, permissions, pins, needs, editors, travel, profiles, shortcuts and survival passed")
 
 if arg and arg[1] then
     local f = assert(io.open(arg[1] .. "/media/lua/client/ISUI/AdminPanel/ISAdminPowerUI.lua"))

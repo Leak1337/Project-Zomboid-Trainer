@@ -1,64 +1,123 @@
-# Project Zomboid Trainer
+![Project Zomboid Trainer for Build 42](docs/header.svg)
 
-**1.0.5** · Build 42.22 · Windows · Single-player and role-based multiplayer
+<div align="center">
 
-Press **F6** in a loaded game to open or close the trainer. Drag the header to move it. Search across all 44 entries or use **Pin** to keep frequent actions in **Favorites**. Selecting a category clears the search.
+**1.1.0**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
 
-## Install or update
+[**Download the mod**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.1.0/ProjectZomboidTrainer-1.1.0.zip)　 · 　[All releases](https://github.com/Leak1337/Project-Zomboid-Trainer/releases)　 · 　[Changelog](CHANGELOG.md)　 · 　[License](LICENSE)
 
-1. Close the game and unpack the release archive. If installing from source, use the inner `ProjectZomboidTrainer` directory.
-2. Place the whole folder in `%USERPROFILE%\Zomboid\mods\`. Check for `ProjectZomboidTrainer\42\mod.info` and the adjacent `common` folder. Avoid an extra nested project folder.
-3. Enable **Project Zomboid Trainer** in Mods. For an existing save, enable it under **Load → More → Choose Mods** as well.
-4. Try the trainer in a test world first. Character, item and world changes can persist in your save.
+</div>
 
-## Panel guide
+Control your character, manage supplies and explore a test world from one searchable in-game panel. Pin frequently used actions, save three layouts and see which powers are running at a glance.
 
-**Left Ctrl + F7** opens Favorites. **Left Ctrl + F8** opens Active. Bulk disable includes available powers switched on outside the trainer.
+> [!TIP]
+> **New in 1.1** · Open **Survival** to keep eight character values at their defaults, change your movement modifier or adjust weight. Use **Active** to switch ongoing effects off.
 
-Use **Settings → Profile Slot** to choose A, B or C. Profiles exclude powers and travel coordinates.
+## Quick start
 
-**Settings** cycles the panel key, size and opacity. Press **Left Ctrl + F6** to recover access.
+1. Close the game and extract the **mod ZIP** from the release. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
+2. Enable **Project Zomboid Trainer** in the game's **Mods** menu. For an existing save, also check **Load → More → Choose Mods**.
+3. Load a test world and press <kbd>F6</kbd>. Search for **God Mode**, press **Pin**, then open **Favorites** to find it again.
 
-Icons distinguish toggles, one-time actions, editors and travel. Hover over the buttons for guidance.
+<details>
+<summary><strong>Check your folder layout or update an existing copy</strong></summary>
 
-| Section | Controls |
+```text
+Zomboid/mods/ProjectZomboidTrainer/
+├── 42/
+│   ├── mod.info
+│   └── media/lua/client/
+├── common/
+├── LICENSE
+└── NOTICE
+```
+
+Avoid an extra nested folder. If installing from a source archive, use the inner mod directory. When updating, keep a backup of local edits and replace the old mod folder while the game is closed. The SHA-256 file beside each release ZIP lets you verify the download.
+
+</details>
+
+## Keyboard shortcuts
+
+| Keys | Action |
 | --- | --- |
-| Favorites | Pin or unpin any action. Solo pins follow the character. Multiplayer pins last for the Lua session. |
-| Player | God Mode, invisibility, zombie protection, endurance, carry weight, health tools |
-| Actions | No clip, fast movement, instant actions, recipes, vehicle mechanics, unlimited ammo |
-| World | Building, furniture, farming, fishing, animal tools, animal details |
-| Tools | Daylight, vision, hearing, brush tool, loot inspector, loot log |
-| Needs | Reset hunger, thirst, fatigue, stress, boredom or unhappiness individually or together |
-| Editors | Open the game's item, vehicle, character, climate, horde and recipe windows |
-| Travel | Save three locations per character, travel to a slot or return to the last departure point |
+| <kbd>F6</kbd> | Toggle the panel. Choose F6, F7, F8 or F9 in Settings. |
+| <kbd>Left Ctrl</kbd> + <kbd>F6</kbd> | Toggle the panel regardless of your configured key. |
+| <kbd>Left Ctrl</kbd> + <kbd>F7</kbd> | Jump to Favorites. |
+| <kbd>Left Ctrl</kbd> + <kbd>F8</kbd> | Review active powers. |
 
-The panel targets the first local player. Green **ON** toggles stay active when you close the panel. Switch them off before removing the mod. Tool toggles enable the corresponding game menus. Editor buttons hand control to the game and close the trainer. Open it again with **F6**.
+Drag the header to move the panel. Search across categories or choose a tab to clear the search. Use **‹** and **›** below the results to change pages. Hover over buttons for context.
 
-Travel works on foot. Hover over the action for saved coordinates. Confirm travel or replacement of a saved location with a second click within 4.5 seconds. Check that the destination is still safe. The trainer cannot check changes to unloaded buildings or terrain.
+## Choose a tool
 
-## LAN with friends
+| Tab | What you can do | Availability |
+| --- | --- | --- |
+| **Player** | Toggle God Mode, invisibility, zombie protection, unlimited endurance, unlimited carry weight and health tools. | Solo · Server role |
+| **Actions** | Toggle no clip, fast movement, instant actions, recipes, vehicle mechanics and unlimited ammo. | Solo · Server role |
+| **World** | Enable building, furniture, farming, fishing and animal tools. | Solo · Server role |
+| **Tools** | Adjust daylight, vision and hearing or enable the brush and loot tools. | Solo · Server role |
+| **Needs** | Reset six needs once, individually or together. | Solo |
+| **Survival** | Maintain character values, change movement speed and adjust body weight. | Solo |
+| **Editors** | Launch the game's item, vehicle, character, climate, horde and recipe windows. | Solo |
+| **Travel** | Save three locations and return to the last departure point. | Solo |
+| **Favorites** | Pin any entry. Its original permissions still apply. | Both |
+| **Active** | Review and disable available powers and ongoing survival controls. | Both |
+| **Settings** | Adjust the panel key, size and opacity. Save or load a profile. | Both |
 
-Install the same version on the host and each client. Add `ProjectZomboidTrainer` to the server's Mods list and restart the server. Assign only the capabilities each player needs. For example, `ToggleGodModHimself` permits personal God Mode.
+> [!IMPORTANT]
+> Closing the panel leaves active effects running. **Disable Active Powers** asks for confirmation and includes available powers enabled outside the trainer. It cannot undo edits to items, character weight or the world. Try changes on a test save first.
 
-- **Locked** means your role lacks the game capability. The panel checks it again at click time.
-- **Solo only** applies to Needs, Editors and Travel, including pinned and search results.
-- **Unavailable** indicates a missing game option or failed state lookup. Check `Zomboid\console.txt` for `[PZT]` entries. Failed lookups retry after five seconds. Each action reports its first lookup error per Lua session.
-- **Invalid** indicates unreadable coordinates. Save a new position in the affected slot and confirm replacement.
+### Survival controls
 
-## Development
+- **Page 1** · Keep hunger, thirst, fatigue, panic, unhappiness, boredom and stress at their defaults. The trainer checks these values every quarter second while the player updates.
+- **Page 2** · Maintain normal temperature, cycle the movement modifier through **1.25× → 1.5× → 2× → original**, or change weight in **1 kg** steps within the game's 30–130 kg range.
+- **Player** · Unlimited Endurance and Unlimited Carry Weight use the game's existing switches. The movement modifier is separate from Fast Movement. Terrain and other game systems can still affect actual speed.
 
-[Panel](ProjectZomboidTrainer/42/media/lua/client/PZTPanel.lua) handles navigation and rendering. [Catalog](ProjectZomboidTrainer/42/media/lua/client/PZT/Catalog.lua) defines the entries. [Actions](ProjectZomboidTrainer/42/media/lua/client/PZT/Actions.lua) resolves permissions and applies changes. Power IDs come from the game's `ISAdminPowerUI.OptionById`.
+### What gets saved?
 
-From the repository root, run the tests with Lua 5.1 or LuaJIT. Pass the game directory to check power definitions against the installation.
+| Data | Lifetime |
+| --- | --- |
+| Settings, pins and profiles A–C | Per character in solo play. Multiplayer keeps them in the current Lua session. |
+| Travel slots and previous position | Per solo character. Travel on foot. Confirm trips and slot replacements within 4.5 seconds. |
+| Survival locks and movement override | Temporary. Closing the panel keeps them running. Death or returning to the main menu clears them. |
+
+Profiles store the panel key, size, opacity and pins. Loading or resetting a layout leaves powers and travel coordinates alone. Check that a saved destination is still safe before traveling.
+
+## Private LAN
+
+Install the same version on the host and clients. Add `ProjectZomboidTrainer` to the server's Mods list and restart the server. Grant each player only the capabilities they need. For example, `ToggleGodModHimself` permits personal God Mode.
+
+The trainer targets the first local player. It checks the current role again when an action is clicked. The same permissions apply in search, Favorites and Active.
+
+<details>
+<summary><strong>Troubleshooting</strong></summary>
+
+| Symptom | What to check |
+| --- | --- |
+| Panel will not open | Load a live character, check the save's mod list and try Left Ctrl + F6. |
+| Locked | Ask the host to review the matching role capability. |
+| Solo only | This action is disabled in multiplayer. |
+| Unavailable | Look for `[PZT]` in `Zomboid\console.txt`. Failed lookups retry after five seconds. |
+| Invalid location | Save a fresh position and confirm replacement of the affected slot. |
+| Editor window opens instead of the trainer | Native editors take focus. Use your panel key to reopen the trainer. |
+
+</details>
+
+<details>
+<summary><strong>Development and verification</strong></summary>
+
+The client [panel](ProjectZomboidTrainer/42/media/lua/client/PZTPanel.lua) reads the [catalog](ProjectZomboidTrainer/42/media/lua/client/PZT/Catalog.lua). [Actions](ProjectZomboidTrainer/42/media/lua/client/PZT/Actions.lua) resolves permissions. [Settings](ProjectZomboidTrainer/42/media/lua/client/PZT/Settings.lua) manages profiles and [Survival](ProjectZomboidTrainer/42/media/lua/client/PZT/Survival.lua) handles temporary player effects.
+
+Run from the repository root with Lua 5.1 or LuaJIT and Python 3.
 
 ```sh
 lua tests/panel.lua
 lua tests/panel.lua "D:/Games/Project-Zomboid/Project Zomboid"
+python tools/package_mod.py
 ```
 
-Tests simulate the UI, character and role. Before releasing, check the panel on a test save and verify multiplayer permissions with an authorized host and an unprivileged client. See [release notes](CHANGELOG.md).
+The optional installation path checks 24 power definitions against the local game. The 1.1.0 tests use a simulated player, UI and permissions. Live gameplay, movement behavior, visual layout and a two-client LAN session still need verification on Build 42.22.2.
 
-Build the release archive and SHA-256 checksum with `python tools/package_mod.py` from the repository root.
+</details>
 
 ## License and attribution
 

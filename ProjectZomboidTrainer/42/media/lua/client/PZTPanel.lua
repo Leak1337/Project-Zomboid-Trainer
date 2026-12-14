@@ -156,6 +156,10 @@ function Panel:activate(b)
     local row = b.row
     if not row or not b.enable then return end
     if selected == activeTab and self.query == "" and row.kind ~= "active" then
+        if row.kind == "speed" then
+            PZTSurvival.stop(player,row)
+            return self:filter(true)
+        end
         local _, state = A.resolve(player,row)
         if state ~= "ON" then return self:filter(true) end
     end
@@ -227,14 +231,15 @@ function Panel:drawRow(slot, row, i)
     self:drawRect(first,y,self.width-first-gap,stride-8,1,stripe.r,stripe.g,stripe.b)
     local option, state, hint = A.resolve(self.owner, row)
     if self.pending == row and not option then self:resetFeedback() end
-    local active = state == "ON"
+    local active = state == "ON" or PZTSurvival.enabled(self.owner,row)
     if active then self:drawRect(first,y,3,stride-8,1,0.18,0.84,0.68) end
     icon(self,row.kind,first+8,y+math.floor((stride-8)/2)-7,active)
     self:drawText(row[2],first+30,y+(stride-8-metrics:getFontHeight(font))/2,0.93,0.96,0.98,1,font)
     local pending = self.pending == row and option ~= nil
-    style(action, pending and "Confirm" or state, option ~= nil,
+    local stopSpeed = selected == activeTab and self.query == "" and row.kind == "speed"
+    style(action, pending and "Confirm" or stopSpeed and "Restore" or state, option ~= nil,
         pending and amber or active and teal or neutral)
-    action.tooltip = hint or ("Toggle " .. row[2] .. " for your character.")
+    action.tooltip = stopSpeed and "Restore the original movement modifier." or hint or ("Toggle " .. row[2] .. " for your character.")
     local pinned = self.prefs.pins[row[1]]
     pin.tooltip = pinned and "Remove from Favorites" or "Add to Favorites"
     style(pin, pinned and "Unpin" or "Pin", true, pinned and teal or neutral)
@@ -281,7 +286,7 @@ function Panel:prerender()
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.0.5",self.width-gap-measure("v1.0.5"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.1.0",self.width-gap-measure("v1.1.0"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 openPanel = function(player)

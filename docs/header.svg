@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 236" width="1080" height="236" role="img" aria-labelledby="name">
+  <title id="name">Project Zomboid Trainer — Build 42</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="0.2">
+      <stop stop-color="#0d181b"/><stop offset=".54" stop-color="#12272b"/><stop offset="1" stop-color="#356b68"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" stroke="#92e7d5" stroke-opacity=".09" fill="none"/>
+    </pattern>
+    <path id="pine" d="M0 0l-10 23h5l-13 22h7l-14 23h22v13h6V68h22L11 45h7L5 23h5Z"/>
+    <g id="trees">
+      <use href="#pine" x="0" y="12"/><use href="#pine" x="27" y="3"/>
+      <use href="#pine" x="46" y="19"/><use href="#pine" x="73"/>
+    </g>
+    <clipPath id="frame"><rect width="1080" height="236" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1080" height="236" fill="url(#sky)"/>
+    <rect width="1080" height="236" fill="url(#grid)"/>
+    <circle cx="890" cy="104" r="73" fill="#ffc47d"/>
+    <path d="M740 88h238m-179 20h223m-266 11h207m-189 16h210" stroke="#356361" stroke-width="4"/>
+    <path fill="#224746" d="M527 210l140-87 35 14 95-59 92 70 99-53 92 43v98H527Z"/>
+    <g fill="#183335">
+      <use href="#trees" x="606" y="146"/><use href="#trees" x="696" y="117"/>
+      <use href="#trees" x="798" y="125"/><use href="#trees" x="889" y="131"/>
+      <use href="#trees" x="980" y="98"/>
+    </g>
+    <g fill="#0b181b">
+      <path d="M0 220h420l195-25 97 5 148-21 100 8 120-28v77H0Z"/>
+      <path d="M788 131l48-32 48 32h-10v55h-76v-55Zm65-22V88h10v28Z"/>
+      <path fill="#ffbf77" d="M808 139h8v11h-8zm11 0h8v11h-8zm-11 14h8v10h-8zm11 0h8v10h-8zm29-14h14v8h-14z"/>
+      <use href="#trees" transform="translate(645 119) scale(1.3)"/>
+      <use href="#trees" transform="translate(977 55) scale(1.8)"/>
+      <use href="#pine" transform="translate(949 127) scale(.93)"/>
+    </g>
+    <g font-family="DejaVu Sans, sans-serif">
+      <text x="50" y="61" fill="#7ce7c9" font-size="15" font-weight="bold" letter-spacing="4">LEAK1337  /  BUILD 42</text>
+      <text x="47" y="126" font-size="50" font-weight="bold" letter-spacing="-2" fill="#f3faf6">Project Zomboid Trainer</text>
+      <text x="51" y="171" font-size="19" fill="#b9d7d4">Single-player  ·  Private LAN  ·  Lua</text>
+    </g>
+  </g>
+</svg>
