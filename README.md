@@ -40,3 +40,19 @@ lua tests/panel.lua
 ```
 
 The test uses stand-ins for the game UI and player. Verify mod discovery, rendering and keyboard input in the game after making changes.
+
+## License and attribution
+
+Original project code is licensed under [GPL-3.0-only](LICENSE) with the
+[attribution term in NOTICE](NOTICE) under GPLv3 section 7(b).
+You may use, modify and share the trainer, including commercially.
+Private use and private modifications do not require publication.
+
+When sharing covered code, including copyrightable excerpts, keep the
+[original repository URL](https://github.com/Leak1337/Project-Zomboid-Trainer)
+in the accompanying license or notices. Distribute covered derivative works
+under the GPL and meet its corresponding source requirements.
+Keep LICENSE and NOTICE with the mod when packaging it.
+
+This license covers the trainer. Project Zomboid and its game files remain
+the property of their respective rights holders.
