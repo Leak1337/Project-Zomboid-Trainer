@@ -1,155 +1,242 @@
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
-require "PZT/Catalog"
+require "ISUI/ISTextEntryBox"
+require "PZT/Actions"
 
 local Panel = ISPanel:derive("PZTPanel")
-local panel
+local A = PZTActions
+local panel, lastX, lastY
 local selected = 1
-local accent = { r = 0.10, g = 0.39, b = 0.33, a = 1 }
-local neutral = { r = 0.12, g = 0.16, b = 0.19, a = 1 }
-local rowHeight = math.max(40, getTextManager():getFontHeight(UIFont.Small) + 18)
+local size = 7
+local font = UIFont.Small
+local metrics = getTextManager()
+local function measure(s) return metrics:MeasureStringX(font, s) end
+local gap = 16
+local stride = math.max(43, metrics:getFontHeight(font) + 22)
+local nav = math.max(136, measure("Favorites") + 32)
+local pinWidth = math.max(64, measure("Unpin") + 18)
+local actionWidth = math.max(116, measure("Unavailable") + 22)
+local top = stride + 32
+local first = nav + gap * 2
 
-local function activePlayer()
+local function color(r,g,b) return {r=r, g=g, b=b, a=1} end
+local dark = color(0.06,0.085,0.105)
+local stripe = color(0.10,0.135,0.16)
+local neutral = color(0.16,0.21,0.25)
+local teal = color(0.055,0.38,0.32)
+local amber = color(0.58,0.31,0.09)
+local hover = color(0.17,0.42,0.43)
+
+local function playerNow()
     local player = getSpecificPlayer(0)
     if player and not player:isDead() then return player end
 end
 
 local function closePanel()
-    if panel then
-        panel:removeFromUIManager()
-        panel = nil
-    end
+    if not panel then return end
+    lastX, lastY = panel:getX(), panel:getY()
+    panel.search:unfocus()
+    panel:removeFromUIManager()
+    panel = nil
 end
 
-local function resolve(player, category, row)
-    if category.stats then
-        if isMultiplayer() then return nil, "Solo only" end
-        local stat = CharacterStat and CharacterStat[row[1]]
-        if not stat then return nil, "Unavailable" end
-        return stat
+local function style(b, title, enabled, fill)
+    if b.title ~= title then b:setTitle(title) end
+    -- ISButton:setEnable mutates its current color table.
+    if b.enable ~= enabled then
+        b.backgroundColor = color(0,0,0)
+        b:setEnable(enabled)
     end
-    local options = ISAdminPowerUI and ISAdminPowerUI.OptionById
-    local option = options and options[row[1]]
-    if not option then return nil, "Unavailable" end
-    if isMultiplayer() then
-        local role = player:getRole()
-        if not isClient() or not role or not option.capability or
-                not role:hasCapability(option.capability) then
-            return nil, "Locked"
-        end
-    end
-    return option
+    b.backgroundColor = enabled and fill or dark
 end
 
-local function apply(player, category, option)
-    if category.stats then
-        player:getStats():set(option, 0)
-        return
-    end
-    local context = { player = player }
-    option.setValue(context, not option.getValue(context))
-    if isClient() then sendPlayerExtraInfo(player) end
+local function button(parent, x, y, width, title, callback, index)
+    local b = ISButton:new(x, y, width, stride-8, title, parent, callback)
+    b.index = index
+    b:initialise()
+    parent:addChild(b)
+    b.backgroundColor = neutral
+    b.backgroundColorMouseOver = hover
+    return b
 end
 
-function Panel:activate(button)
-    local player = activePlayer()
-    if not player then return closePanel() end
-    local category = PZTCatalog[selected]
-    local row = category.rows[button.index]
-    local option, reason = resolve(player, category, row)
-    if not option then
-        self.message = reason
-        return
-    end
-    local ok, err = pcall(apply, player, category, option)
-    if not ok then
-        print("[PZT] " .. row[1] .. ": " .. tostring(err))
-        self.message = "Action failed. Check console.txt."
-    elseif category.stats then
-        self.message = row[2] .. " completed."
-    else
-        self.message = nil
-    end
-end
-
-function Panel:selectTab(button)
-    selected = button.index
+function Panel:resetFeedback()
+    self.pending = nil
     self.message = nil
 end
 
-local function addButton(parent, x, y, width, title, action, index)
-    local button = ISButton:new(x, y, width, rowHeight - 6, title, parent, action)
-    button.index = index
-    button:initialise()
-    parent:addChild(button)
-    return button
+function Panel:filter()
+    local query = string.lower(self.search:getText())
+    if self.query == query then return end
+    self.query = query
+    self:resetFeedback()
+    local results = {}
+    for i, category in ipairs(PZTCatalog) do
+        for _, row in ipairs(category.rows) do
+            local match = query ~= "" and string.find(row.search, query, 1, true)
+            if match or (query == "" and (selected == i or
+                    (selected == 0 and self.prefs.pins[row[1]]))) then
+                table.insert(results, row)
+            end
+        end
+    end
+    self.results = results
+    self.pages = math.max(1, math.ceil(#results / size))
+    self.page = math.min(self.page, self.pages)
+end
+
+function Panel:selectTab(b)
+    selected = b.index
+    self.search:setText("")
+    self.search:unfocus()
+    self.page = 1
+    self.query = nil
+    self:filter()
+end
+
+function Panel:turnPage(b)
+    self.page = math.max(1, math.min(self.pages, self.page + b.index))
+    self:resetFeedback()
+end
+
+function Panel:pin(b)
+    local row = b.row
+    if not row then return end
+    local pins = self.prefs.pins
+    pins[row[1]] = not pins[row[1]] or nil
+    self.query = nil
+    self:filter()
+end
+
+function Panel:activate(b)
+    local player = playerNow()
+    if player ~= self.owner then return closePanel() end
+    local row = b.row
+    if not row or not b.enable then return end
+    local now = getTimestampMs()
+    local confirmed = self.pending == row and now < self.untilTime
+    self:resetFeedback()
+    local ok, message, result = pcall(A.execute, player, row, confirmed)
+    if not ok then
+        print("[PZT] " .. row[1] .. ": " .. tostring(message))
+        message = "Action failed. See console.txt for details."
+    elseif result == "close" then
+        return closePanel()
+    elseif result == "confirm" then
+        self.pending = row
+    end
+    self.message = message
+    self.untilTime = now + 4500
 end
 
 function Panel:createChildren()
     ISPanel.createChildren(self)
-    self.tabs = {}
-    self.rows = {}
-    local count = 0
+    self.page = 1
+    self.tabs, self.rows = {}, {}
+    local right = self.width - gap
+    local searchX = math.max(first, metrics:MeasureStringX(UIFont.Medium, "Zomboid Trainer") + 42)
+    self.search = ISTextEntryBox:new("", searchX, gap, right - searchX - actionWidth - 10, stride-8)
+    self.search:initialise()
+    self:addChild(self.search)
+    self.search:setMaxTextLength(64)
+    self.search:setPlaceholderText("Search all actions")
+    self.search:setClearButton(true)
+    button(self, right-actionWidth, gap, actionWidth, "F6   Close", closePanel)
+    self.tabs[0] = button(self, gap, top, nav, "Favorites", Panel.selectTab, 0)
     for i, category in ipairs(PZTCatalog) do
-        self.tabs[i] = addButton(self, 16, 60 + (i-1)*rowHeight, 126,
-            category.name, Panel.selectTab, i)
-        count = math.max(count, #category.rows)
+        self.tabs[i] = button(self, gap, top+i*stride, nav, category.name, Panel.selectTab, i)
     end
-    for i = 1, count do
-        self.rows[i] = addButton(self, 154, 60 + (i-1)*rowHeight,
-            self.width - 170, "", Panel.activate, i)
+    for i=1,size do
+        local y = top + (i-1)*stride
+        self.rows[i] = {
+            pin = button(self, right-pinWidth, y, pinWidth, "Pin", Panel.pin),
+            action = button(self, right-pinWidth-actionWidth-8, y, actionWidth, "", Panel.activate),
+        }
     end
-    addButton(self, self.width - 104, 10, 88, "F6  Close", closePanel)
+    local y = top+size*stride
+    self.prev = button(self, right-2*pinWidth-8, y, pinWidth, "<", Panel.turnPage, -1)
+    self.next = button(self, right-pinWidth, y, pinWidth, ">", Panel.turnPage, 1)
+    self:filter()
 end
 
-function Panel:refreshRow(button, player, category, row)
-    button:setVisible(row ~= nil)
-    if not row then return end
-    local option, state = resolve(player, category, row)
-    local enabled = false
-    if option and category.stats then
-        state = "Apply"
-    elseif option then
-        local ok, value = pcall(option.getValue, { player = player })
-        if ok then
-            enabled = value
-            state = value and "ON" or "OFF"
-        else
-            option, state = nil, "Unavailable"
-        end
+function Panel:drawRow(slot, row, i)
+    local action, pin = slot.action, slot.pin
+    if not slot.initialized or row ~= action.row then
+        slot.initialized = true
+        action.row, pin.row = row, row
+        action:setVisible(row ~= nil)
+        pin:setVisible(row ~= nil)
     end
-    local title = row[2] .. "   /   " .. state
-    if button.title ~= title then button:setTitle(title) end
-    button:setEnable(option ~= nil)
-    button.backgroundColor = enabled and accent or neutral
+    if not row then return end
+    local y = top+(i-1)*stride
+    self:drawRect(first,y,self.width-first-gap,stride-8,1,stripe.r,stripe.g,stripe.b)
+    local option, state, hint = A.resolve(self.owner, row)
+    local active = state == "ON"
+    if active then self:drawRect(first,y,3,stride-8,1,0.18,0.84,0.68) end
+    self:drawText(row[2],first+12,y+(stride-8-metrics:getFontHeight(font))/2,0.93,0.96,0.98,1,font)
+    local pending = self.pending == row and option ~= nil
+    style(action, pending and "Confirm" or state, option ~= nil,
+        pending and amber or active and teal or neutral)
+    action.tooltip = hint
+    local pinned = self.prefs.pins[row[1]]
+    style(pin, pinned and "Unpin" or "Pin", true, pinned and teal or neutral)
 end
 
 function Panel:prerender()
-    local player = activePlayer()
-    if not player then return closePanel() end
+    if playerNow() ~= self.owner then return closePanel() end
     ISPanel.prerender(self)
-    self:drawText("Project Zomboid Trainer", 16, 15, 1, 1, 1, 1, UIFont.Medium)
-    for i, tab in ipairs(self.tabs) do
-        tab.backgroundColor = selected == i and accent or neutral
+    if self.search:getText() ~= self.lastText then
+        self.lastText = self.search:getText()
+        self.page = 1
+        self:filter()
     end
-    local category = PZTCatalog[selected]
-    for i, button in ipairs(self.rows) do
-        self:refreshRow(button, player, category, category.rows[i])
+    if self.message and getTimestampMs() >= self.untilTime then self:resetFeedback() end
+    self:drawRect(0,0,self.width,3,1,0.16,0.78,0.63)
+    self:drawText("Zomboid Trainer",gap,19,0.94,0.98,1,1,UIFont.Medium)
+    for i=0,#PZTCatalog do
+        self.tabs[i].backgroundColor = self.query == "" and selected == i and teal or stripe
     end
-    local hint = isMultiplayer() and "Multiplayer  /  Locked actions require a server role."
-        or "Single-player  /  Closing the panel keeps your settings."
-    self:drawText(self.message or hint, 16, self.height - 32, 0.71, 0.84, 0.84, 1, UIFont.Small)
+    for i, slot in ipairs(self.rows) do
+        self:drawRow(slot, self.results[(self.page-1)*size+i], i)
+    end
+    if #self.results == 0 then
+        local empty = self.query == "" and "Use Pin to add actions here." or "No matches. Try another search."
+        self:drawText(empty,first+10,top+10,0.72,0.80,0.83,1,font)
+    end
+    local paging = self.pages > 1
+    self.prev:setVisible(paging)
+    self.next:setVisible(paging)
+    style(self.prev, "<", self.page > 1, neutral)
+    style(self.next, ">", self.page < self.pages, neutral)
+    local label = #self.results == 1 and "1 action" or (#self.results .. " actions")
+    if paging then label = label .. "    /    Page " .. self.page .. " of " .. self.pages end
+    self:drawText(label,first+10,top+stride*size+8,0.71,0.79,0.83,1,font)
+    local mode = isMultiplayer() and "Multiplayer   /   Server permissions apply" or "Single-player"
+    if selected == #PZTCatalog and self.query == "" and not isMultiplayer() then
+        mode = "Position   " .. math.floor(self.owner:getX()) .. ", " ..
+            math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
+    end
+    self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
+    self:drawText("v1.0.0",self.width-gap-measure("v1.0.0"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 local function onKeyPressed(key)
     if key ~= Keyboard.KEY_F6 then return end
     if panel then return closePanel() end
-    if not activePlayer() then return end
-    local count = #PZTCatalog
-    for _, category in ipairs(PZTCatalog) do count = math.max(count, #category.rows) end
-    panel = Panel:new(50, 90, 550, 100 + count * rowHeight)
+    local player = playerNow()
+    if not player then return end
+    local core = getCore()
+    local width = math.max(690, first+measure("Return to Previous Position")+actionWidth+pinWidth+64)
+    local height = top + (#PZTCatalog+2)*stride
+    local dx = core:getScreenWidth()-width
+    local dy = core:getScreenHeight()-height
+    local x = math.max(0, math.min(dx, lastX or math.floor(dx/2)))
+    local y = math.max(0, math.min(dy, lastY or math.floor(dy/2)))
+    panel = Panel:new(x, y, width, height)
+    panel.owner = player
+    panel.prefs = A.preferences(player)
     panel.moveWithMouse = true
-    panel.backgroundColor = { r = 0.045, g = 0.065, b = 0.08, a = 0.97 }
+    panel.backgroundColor = color(0.048,0.067,0.082)
     panel:initialise()
     panel:addToUIManager()
 end

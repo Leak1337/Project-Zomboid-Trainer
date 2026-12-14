@@ -32,12 +32,37 @@ PZTCatalog = {
         { "LootZed", "Loot Inspector" },
         { "LootLog", "Loot Log" },
     } },
-    { name = "Needs", stats = true, rows = {
+    { name = "Needs", kind = "stat", rows = {
         { "HUNGER", "Satisfy Hunger" },
         { "THIRST", "Quench Thirst" },
         { "FATIGUE", "Clear Fatigue" },
         { "STRESS", "Relieve Stress" },
         { "BOREDOM", "Clear Boredom" },
         { "UNHAPPINESS", "Clear Unhappiness" },
+        { "RestoreAll", "Reset All Six Needs" },
+    } },
+    { name = "Editors", kind = "editor", rows = {
+        { "Items", "Item Spawner", "Search by item name or type and add items to your inventory." },
+        { "Vehicles", "Vehicle Spawner", "Choose a vehicle and its options. Stand in an open area." },
+        { "Character", "Skills, XP and Traits", "Open the game's player editor. Changes can be permanent." },
+        { "Climate", "Weather and Climate", "Inspect and adjust climate settings for this world." },
+        { "Horde", "Horde Manager", "Manage zombies near your position. Use a test save." },
+        { "Recipes", "Recipe Browser", "Inspect the game's crafting recipes." },
+    } },
+    { name = "Travel", kind = "travel", rows = {
+        { "Save1", "Save Location 1", "save", "1" },
+        { "Go1", "Travel to Location 1", "go", "1" },
+        { "Save2", "Save Location 2", "save", "2" },
+        { "Go2", "Travel to Location 2", "go", "2" },
+        { "Save3", "Save Location 3", "save", "3" },
+        { "Go3", "Travel to Location 3", "go", "3" },
+        { "Return", "Return to Previous Position", "go", "back" },
     } },
 }
+
+for _, category in ipairs(PZTCatalog) do
+    for _, row in ipairs(category.rows) do
+        row.kind = category.kind or "power"
+        row.search = string.lower(category.name .. " " .. row[2] .. " " .. row[1])
+    end
+end

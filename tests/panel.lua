@@ -1,44 +1,67 @@
-local visible, press, die, allowed
-local multiplayer, updates = false, 0
-local player = { stats = {}, values = {} }
+-- Run from the repository root. Optionally supply the game directory as arg[1].
+local visible, press, die, allowed, opened
+local multiplayer, updates, now = false, 0, 1000
+local player = { stats = {}, values = {}, data = {}, x = 10.5, y = 52.3, z = 1 }
 local function noop() end
 function player:isDead() return self.dead end
 function player:getRole() return self end
 function player:hasCapability(cap) return cap == allowed end
 function player:getStats() return self end
 function player:set(stat, value) self.stats[stat] = value end
+function player:getModData() return self.data end
+function player:getX() return self.x end
+function player:getY() return self.y end
+function player:getZ() return self.z end
+function player:getVehicle() return self.vehicle end
+function player:getCurrentSquare() return self end
+function player:teleportTo(x,y,z) self.x,self.y,self.z = x,y,z end
 function getSpecificPlayer(index) assert(index == 0) return player end
 function isMultiplayer() return multiplayer end
 function isClient() return multiplayer end
+function getTimestampMs() return now end
 function sendPlayerExtraInfo(target)
     assert(multiplayer and target == player)
     updates = updates + 1
 end
 Keyboard = { KEY_F6 = 64 }
 UIFont = {}
-function getTextManager() return { getFontHeight = function() return 16 end } end
+function getTextManager()
+    return { getFontHeight = function() return 16 end,
+        MeasureStringX = function(_,_,s) return #s * 8 end }
+end
+function getCore()
+    return { getScreenWidth = function() return 1280 end, getScreenHeight = function() return 720 end }
+end
 Events = {
     OnKeyPressed = { Add = function(fn) press = fn end },
     OnPlayerDeath = { Add = function(fn) die = fn end }
 }
-ISPanel = { initialise = noop, createChildren = noop, prerender = noop, drawText = noop, addChild = noop }
+ISPanel = { initialise = noop, createChildren = noop, prerender = noop, drawText = noop,
+    drawRect = noop, addChild = noop, getX = player.getX, getY = player.getY }
 function ISPanel:derive() return setmetatable({}, { __index = self }) end
 function ISPanel:new(x, y, width, height)
-    return setmetatable({ width = width, height = height }, { __index = self })
+    return setmetatable({ x=x, y=y, width=width, height=height }, { __index = self })
 end
 function ISPanel:addToUIManager() self:createChildren() visible = self end
 function ISPanel:removeFromUIManager() visible = nil end
+ISTextEntryBox = {}
+function ISTextEntryBox:new()
+    return { text = "", initialise = noop, unfocus = noop, setClearButton = noop,
+        setMaxTextLength = noop, setPlaceholderText = noop,
+        setText = function(self,s) self.text = s end, getText = function(self) return self.text end }
+end
 ISButton = {}
-function ISButton:new(x, y, width, height, title, target, callback)
+function ISButton:new(x,y,width,height,title,target,callback)
+    assert(y+height <= target.height and x+width <= target.width)
     return {
-        initialise = noop, setVisible = noop,
+        title=title, enable=true, initialise=noop, visible=true,
+        setVisible = function(self, value) self.visible = value end,
         setEnable = function(self, value) self.enable = value end,
         setTitle = function(self, value) self.title = value end,
-        click = function(self) callback(target, self) end
+        click = function(self) assert(self.visible) callback(target,self) end
     }
 end
-package.loaded["ISUI/ISPanel"] = true
-package.loaded["ISUI/ISButton"] = true
+for _, name in ipairs({"ISPanel","ISButton","ISTextEntryBox"}) do package.loaded["ISUI/"..name] = true end
 package.path = "ProjectZomboidTrainer/42/media/lua/client/?.lua;" .. package.path
 require "PZTPanel"
 CharacterStat = {}
@@ -53,51 +76,137 @@ local function register(id)
 end
 for _, category in ipairs(PZTCatalog) do
     for _, row in ipairs(category.rows) do
-        if category.stats then CharacterStat[row[1]] = row[1] else register(row[1]) end
+        if row.kind == "stat" and row[1] ~= "RestoreAll" then CharacterStat[row[1]] = row[1] end
+        if row.kind == "power" then register(row[1]) end
     end
 end
+
+local function window(name)
+    local function open() opened = name end
+    return { OnOpenPanel = open, new = function() return {initialise=noop, addToUIManager=open} end }
+end
+ISItemsListViewer = window("Items")
+ISSpawnVehicleUI = window("Vehicles")
+ISPlayerStatsUI = window("Character")
+ClimateControlDebug = window("Climate")
+ISSpawnHordeUI = window("Horde")
+ISCraftRecipeDbgWindow = window("Recipes")
+local function draw() visible:prerender() end
+local function tab(i) visible.tabs[i]:click() draw() end
+local function click(i) visible.rows[i].action:click() if visible then draw() end end
+local function search(s) visible.search:setText(s) draw() end
+
 press(1)
 assert(not visible)
 press(64)
-for i, category in ipairs(PZTCatalog) do
-    visible.tabs[i]:click()
-    visible:prerender()
-    for j, row in ipairs(category.rows) do
-        local button = visible.rows[j]
-        assert(button.enable)
-        button:click()
-        visible:prerender()
-        if category.stats then
-            assert(player.stats[row[1]] == 0)
-        else
-            assert(player.values[row[1]] and button.title:match("ON$"))
-            button:click()
-            assert(not player.values[row[1]])
-        end
+assert(visible.y >= 0 and visible.y+visible.height <= 720)
+for i=1,4 do
+    tab(i)
+    for j,row in ipairs(PZTCatalog[i].rows) do
+        click(j)
+        assert(player.values[row[1]] and visible.rows[j].action.title == "ON")
+        click(j)
+        assert(not player.values[row[1]])
     end
 end
+tab(5)
+for i=1,6 do
+    local id = PZTCatalog[5].rows[i][1]
+    click(i)
+    assert(player.stats[id] == 0)
+    player.stats[id] = 1
+end
+click(7)
+for id in pairs(CharacterStat) do assert(player.stats[id] == 0) end
+for i,row in ipairs(PZTCatalog[6].rows) do
+    tab(6)
+    click(i)
+    assert(not visible and opened == row[1])
+    press(64)
+end
+tab(7)
+assert(not visible.rows[2].action.enable)
+click(1)
+player.x = 25
+click(1)
+assert(visible.rows[1].action.title == "Confirm")
+now = now+5000
+draw()
+assert(visible.rows[1].action.title == "Replace")
+click(2)
+assert(player.x == 25)
+click(2)
+assert(player.x == 10.5)
+click(7)
+click(7)
+assert(player.x == 25)
+player.vehicle = true
+draw()
+assert(not visible.rows[1].action.enable)
+player.vehicle = nil
+search("gOD mode")
+assert(#visible.results == 1)
+visible.rows[1].pin:click()
+press(64)
+press(64)
+tab(0)
+assert(#visible.results == 1 and visible.results[1][1] == "GodMod")
+visible.rows[1].pin:click()
+draw()
+assert(#visible.results == 0 and not visible.rows[1].action.visible)
+search("[")
+assert(#visible.results == 0)
+search("e")
+assert(visible.pages > 1)
+visible.next:click()
+draw()
+assert(visible.page == 2 and visible.rows[1].action.row == visible.results[8])
+visible.prev:click()
+assert(visible.page == 1)
+press(64)
 multiplayer = true
-player.stats.HUNGER = 1
-visible:prerender()
-assert(not visible.rows[1].enable)
-visible.rows[1]:click()
-assert(player.stats.HUNGER == 1)
-visible.tabs[1]:click()
+press(64)
+for i=5,7 do
+    tab(i)
+    for _,row in ipairs(PZTCatalog[i].rows) do
+        assert(PZTActions.execute(player,row,true) == "Solo only")
+    end
+end
+tab(1)
 allowed = "GodMod"
-visible:prerender()
-assert(visible.rows[1].enable and not visible.rows[2].enable)
-visible.rows[1]:click()
+draw()
+assert(visible.rows[1].action.enable and not visible.rows[2].action.enable)
+click(1)
 allowed = nil
-visible.rows[1]:click()
+click(1)
 assert(player.values.GodMod and updates == 1)
-press(64)
-assert(not visible)
-press(64)
 ISAdminPowerUI = nil
-visible:prerender()
-assert(not visible.rows[1].enable)
+draw()
+assert(not visible.rows[1].action.enable)
 player.dead = true
 die()
 press(64)
 assert(not visible)
-print("Panel smoke test passed")
+print("Panel, permissions, search, pins, needs, editors and travel passed")
+
+if arg and arg[1] then
+    local f = assert(io.open(arg[1] .. "/media/lua/client/ISUI/AdminPanel/ISAdminPowerUI.lua"))
+    local source = f:read("*a")
+    f:close()
+    multiplayer = false
+    Capability = setmetatable({}, {__index=function(_,k) return k end})
+    function getText(k) return k end
+    local boundary = assert(source:find("function ISAdminPowerUI:initialise",1,true))
+    assert(loadstring(source:sub(1,boundary-1)))()
+    local count = 0
+    for _,category in ipairs(PZTCatalog) do
+        for _,row in ipairs(category.rows) do
+            if row.kind == "power" then
+                local option = assert(ISAdminPowerUI.OptionById[row[1]],row[1])
+                assert(option.capability and option.getValue and option.setValue)
+                count = count+1
+            end
+        end
+    end
+    print(count .. " power definitions verified against game files")
+end

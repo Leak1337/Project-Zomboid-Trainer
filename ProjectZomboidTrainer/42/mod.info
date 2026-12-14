@@ -1,4 +1,4 @@
 name=Project Zomboid Trainer
 id=ProjectZomboidTrainer
-description=Trainer for single-player and authorized multiplayer sessions. Press F6 to toggle the panel.
+description=Version 1.0.0. Press F6 for player powers, favorites, travel and game tools. Multiplayer powers require server permissions.
 versionMin=42.22
