@@ -20,7 +20,9 @@ Control your character, manage supplies and explore a test world from one search
 3. Enable **Project Zomboid Trainer** in the game's **Mods** menu. For an existing save, also check **Load → More → Choose Mods**.
 4. Load a test world and press <kbd>F6</kbd>. Check for **Debug powers ready**, then click **OFF** beside **God Mode** to turn it on. **Pin** only adds a favorite.
 
-**Debug only** means the game needs a full restart with `-debug` for the Player, Actions, World and Tools tabs. The item spawner works independently. Multiplayer still requires server permissions.
+**Starting normally in single-player?** Open **Player** for two alternatives. **Rapid Heal** restores current injuries after confirmation and checks for damage on player updates. It cannot prevent instant death. **Clear Zombie Targets** drops your character from a zombie's target on zombie updates. Zombies can still notice you and attacks in progress may land. Both effects stop on death or return to the menu.
+
+**Debug only** means that switch needs a full restart with `-debug`. Debug sessions show **God Mode** and **Zombies Ignore You** in place of the two alternatives. The item spawner works in either mode. Multiplayer still requires server permissions.
 
 <details>
 <summary><strong>Check your folder layout or update an existing copy</strong></summary>

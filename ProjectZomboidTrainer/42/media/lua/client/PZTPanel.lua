@@ -115,6 +115,10 @@ function Panel:filter(refresh)
     for i, category in ipairs(PZTCatalog) do
         for _, row in ipairs(category.rows) do
             local match = query ~= "" and string.find(row.search, query, 1, true)
+            if query ~= "" and not match and row.kind == "power" then
+                local solo = PZTProtection.option(self.owner,row[1])
+                match = solo and string.find(string.lower(solo.label),query,1,true)
+            end
             if match or (query == "" and (selected == i or
                     (selected == 0 and self.prefs.pins[row[1]]))) then
                 table.insert(results, row)
@@ -263,13 +267,14 @@ function Panel:drawRow(slot, row, i)
     local active = state == "ON" or PZTSurvival.enabled(self.owner,row) or PZTCharacter.enabled(self.owner,row)
     if active then self:drawRect(first,y,3,stride-8,1,0.18,0.84,0.68) end
     icon(self,row.kind,first+8,y+math.floor((stride-8)/2)-7,active)
-    if not slot.label or slot.labelSource ~= row then
-        slot.labelSource, slot.label = row, row[2]
+    local title = row.kind == "power" and option and option.label or row[2]
+    if slot.labelSource ~= title then
+        slot.labelSource, slot.label = title, title
         local limit = self.width - first - gap - actionWidth - pinWidth - 48
         if measure(slot.label) > limit then
             local clipped = ""
-            for index=1,#row[2] do
-                local ch = string.sub(row[2],index,index)
+            for index=1,#title do
+                local ch = string.sub(title,index,index)
                 if measure(clipped .. ch .. "...") > limit then break end
                 clipped = clipped .. ch
             end
@@ -285,7 +290,7 @@ function Panel:drawRow(slot, row, i)
     if row[1] == "XPBoost" and selected == activeTab and self.query == "" then
         action.tooltip = "Restore normal XP rewards."
     end
-    if slot.label ~= row[2] then action.tooltip = row[2] .. " / " .. action.tooltip end
+    if slot.label ~= title then action.tooltip = title .. " / " .. action.tooltip end
     local pinned = self.prefs.pins[row[1]]
     pin.tooltip = pinned and "Remove from Favorites" or "Add to Favorites"
     style(pin, pinned and "Unpin" or "Pin", true, pinned and teal or neutral)
@@ -333,7 +338,7 @@ function Panel:prerender()
     local mode = isMultiplayer() and "Multiplayer   /   Server permissions apply" or "Single-player"
     if not isMultiplayer() then
         mode = getDebug() and "Single-player   /   Debug powers ready"
-            or "Powers need -debug. Restart with Start Trainer."
+            or "Solo protection available. Start Trainer unlocks debug powers."
     end
     if selected > 0 and PZTCatalog[selected].kind == "travel" and self.query == "" and not isMultiplayer() then
         mode = "Position   " .. math.floor(self.owner:getX()) .. ", " ..

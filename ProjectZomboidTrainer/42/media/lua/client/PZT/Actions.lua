@@ -2,6 +2,7 @@ require "PZT/Catalog"
 require "PZT/Settings"
 require "PZT/Survival"
 require "PZT/Health"
+require "PZT/Protection"
 require "PZT/Character"
 require "PZT/ItemBrowser"
 
@@ -123,6 +124,8 @@ local function power(player, row)
     local option = list and list[row[1]]
     if not isMultiplayer() then
         if not getDebug() then
+            local solo = PZTProtection.option(player,row[1])
+            if solo then return solo, powerState(player,row,solo) and "ON" or "OFF", solo.tooltip end
             return nil, "Debug only", "Restart with Start Trainer or use -debug for single-player powers."
         end
         local direct = soloPowers[row[1]]
@@ -261,11 +264,15 @@ function A.execute(player, row, confirmed)
     if row.kind == "setting" then return PZTSettings.apply(A.preferences(player),row,confirmed) end
     if row.kind == "power" then
         local requested = state ~= "ON"
+        local label = option.label or row[2]
+        if requested and option.label and row[1] == "GodMod" and not confirmed then
+            return "Click again to heal all current injuries and enable Rapid Heal.", "confirm"
+        end
         if not writePower(player,row,option,requested) then
-            return row[2] .. " was not changed by the game."
+            return label .. " was not changed by the game."
         end
         if isClient() then sendPlayerExtraInfo(player) end
-        return row[2] .. (state == "ON" and " disabled." or " enabled.")
+        return label .. (state == "ON" and " disabled." or " enabled.")
     elseif row.kind == "editor" then
         if row[1] == "Items" then return nil,"items" end
         option(player)

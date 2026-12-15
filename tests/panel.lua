@@ -45,6 +45,10 @@ function getCore()
     return { getScreenWidth = function() return screenW end, getScreenHeight = function() return screenH end }
 end
 Events = {
+    OnZombieUpdate = {
+        Add = function(fn) assert(not player.zombieUpdate) player.zombieUpdate = fn end,
+        Remove = function(fn) assert(player.zombieUpdate == fn) player.zombieUpdate = nil end,
+    },
     AddXP = { Add = function(fn) player.onXP = fn end },
     OnKeyPressed = { Add = function(fn) press = fn end },
     OnPlayerDeath = { Add = function(fn) table.insert(deaths,fn) end },
@@ -427,10 +431,46 @@ multiplayer, debugMode = false, false
 for i=1,4 do
   for _,row in ipairs(PZTCatalog[i].rows) do
     local option, state = PZTActions.resolve(player, row)
-    assert(not option and state == "Debug only")
-    assert(PZTActions.execute(player, row) == "Debug only")
+    if row[1] == "GodMod" or row[1] == "ZombiesDontAttack" then
+        assert(option and state == "OFF")
+    else
+        assert(not option and state == "Debug only")
+        assert(PZTActions.execute(player, row) == "Debug only")
+    end
   end
 end
+draw()
+assert(visible.rows[1].label == "Rapid Heal" and visible.rows[3].label == "Clear Zombie Targets")
+body.parts.Head.health = 75
+click(1)
+assert(body:getHealth() == 75)
+click(1)
+assert(body:getHealth() == 100)
+body.parts.Head.health = 80
+update(player)
+assert(body:getHealth() == 100)
+click(3)
+local zombie = {target=player}
+function zombie:getTarget() return self.target end
+function zombie:setTarget(p) self.target = p end
+player.zombieUpdate(zombie)
+assert(not zombie.target)
+zombie.target = {}
+player.zombieUpdate(zombie)
+assert(zombie.target)
+tab(9)
+assert(#visible.results == 3)
+click(1)
+click(1)
+assert(not player.zombieUpdate and #PZTActions.active(player)==0)
+tab(1)
+click(3)
+multiplayer = true
+zombie.target = player
+player.zombieUpdate(zombie)
+update(player)
+assert(zombie.target == player and not player.zombieUpdate)
+multiplayer = false
 debugMode = true
 function player:isBuildCheat() return false end
 assert(PZTActions.execute(player,PZTCatalog[3].rows[1]) == "Building was not changed by the game.")
@@ -461,6 +501,14 @@ multiplayer = false
 PZTActions.execute(player,godRow)
 PZTActions.execute(player,ignoreRow)
 assert(not player.god and not player.ignored)
+debugMode = false
+for _,reset in ipairs({menu,die}) do
+    PZTActions.execute(player,godRow,true)
+    PZTActions.execute(player,ignoreRow)
+    assert(player.zombieUpdate and #PZTActions.active(player)==2)
+    reset()
+    assert(not player.zombieUpdate and #PZTActions.active(player)==0)
+end
 player.dead = true
 die()
 press(64)
