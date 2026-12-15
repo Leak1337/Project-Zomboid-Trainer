@@ -2,6 +2,11 @@
 
 ## 1.2.0 · Unreleased
 
+- Added a Windows launcher for single-player debug powers and a startup hint for normal sessions.
+- Bind 14 single-player powers directly to the character, including God Mode and Zombies Ignore You, even if the admin panel is missing.
+- Check the resulting player state after switching powers and report rejected changes.
+- Added a projected carry load, overload warning and unlimited carry indicator.
+- Prioritize exact names and prefixes, and narrow the previous matches as the query grows.
 - Replaced the native item viewer shortcut with a searchable single-player item spawner. Press Left Ctrl + F9 to toggle it.
 - Added category and module filters, icons, weight previews, per-character favorites and a history of 24 distinct items.
 - Added keyboard navigation, quantity controls, confirmation above ten items and partial inventory feedback.

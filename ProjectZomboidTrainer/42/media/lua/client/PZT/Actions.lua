@@ -68,9 +68,68 @@ local function editor(row)
     end
 end
 
+-- Several vanilla getters read menu flags even when the game refused the change.
+local playerFlags = {
+    FastMove="isFastMoveCheat", BuildCheat="isBuildCheat", FarmingCheat="isFarmingCheat",
+    HealthCheat="isHealthCheat", MechanicsCheat="isMechanicsCheat", MoveableCheat="isMovablesCheat",
+    BrushTool="isCanUseBrushTool", LootZed="canUseLootZed", LootLog="canUseLootLog", AnimalCheat="isAnimalCheat",
+}
+
+local function powerState(player,row,option)
+    local method = playerFlags[row[1]]
+    if method and player[method] then return player[method](player) == true end
+    return option.getValue({player=player}) == true
+end
+
+local function writePower(player,row,option,requested)
+    local context = {player=player}
+    option.setValue(context,requested)
+    local actual = powerState(player,row,option)
+    if actual ~= requested then
+        if playerFlags[row[1]] and option.getValue(context) ~= actual then option.setValue(context,actual) end
+        A.report("execute/" .. row[1], "The game rejected the requested state.")
+        return false
+    end
+    return true
+end
+
+-- These powers have no menu-side work. Bind them directly in solo games,
+-- even when the vanilla admin panel has not been loaded.
+local soloPowers = {}
+local function bindPower(id, getter, setter)
+    soloPowers[id] = {
+        getter = getter, setter = setter,
+        getValue = function(ctx) return ctx.player[getter](ctx.player) end,
+        setValue = function(ctx,value) ctx.player[setter](ctx.player,value) end,
+    }
+end
+bindPower("GodMod","isGodMod","setGodMod")
+bindPower("ZombiesDontAttack","isZombiesDontAttack","setZombiesDontAttack")
+bindPower("Invisible","isInvisible","setInvisible")
+bindPower("NoClip","isNoClip","setNoClip")
+bindPower("UnlimitedCarry","isUnlimitedCarry","setUnlimitedCarry")
+bindPower("UnlimitedEndurance","isUnlimitedEndurance","setUnlimitedEndurance")
+bindPower("UnlimitedAmmo","isUnlimitedAmmo","setUnlimitedAmmo")
+bindPower("KnowAllRecipes","isKnowAllRecipes","setKnowAllRecipes")
+bindPower("TimedActionInstant","isTimedActionInstantCheat","setTimedActionInstantCheat")
+bindPower("FishingCheat","isFishingCheat","setFishingCheat")
+bindPower("CanSeeAll","canSeeAll","setCanSeeAll")
+bindPower("CanHearAll","canHearAll","setCanHearAll")
+bindPower("AnimalExtraValues","isAnimalExtraValuesCheat","setAnimalExtraValuesCheat")
+bindPower("AlwaysDay","isAlwaysDayCheat","setAlwaysDayCheat")
+
 local function power(player, row)
     local list = ISAdminPowerUI and ISAdminPowerUI.OptionById
     local option = list and list[row[1]]
+    if not isMultiplayer() then
+        if not getDebug() then
+            return nil, "Debug only", "Restart with Start Trainer or use -debug for single-player powers."
+        end
+        local direct = soloPowers[row[1]]
+        if direct and player[direct.getter] and player[direct.setter] then
+            return direct, powerState(player,row,direct) and "ON" or "OFF", option and option.tooltip
+        end
+    end
     if not option or type(option.getValue) ~= "function" or type(option.setValue) ~= "function" then
         return nil, "Unavailable", "Missing power definition or callback."
     end
@@ -81,7 +140,7 @@ local function power(player, row)
             return nil, "Locked", "The server must grant this power to your role."
         end
     end
-    local value = option.getValue({ player = player })
+    local value = powerState(player,row,option)
     return option, value and "ON" or "OFF", option.tooltip
 end
 
@@ -175,8 +234,7 @@ local function disable(player,row)
     if row.kind ~= "power" then return PZTSurvival.stop(player,row) end
     local option, state = A.resolve(player,row)
     if not option or state ~= "ON" then return false end
-    option.setValue({player=player},false)
-    return true
+    return writePower(player,row,option,false)
 end
 
 function A.execute(player, row, confirmed)
@@ -202,7 +260,10 @@ function A.execute(player, row, confirmed)
     end
     if row.kind == "setting" then return PZTSettings.apply(A.preferences(player),row,confirmed) end
     if row.kind == "power" then
-        option.setValue({ player = player }, state ~= "ON")
+        local requested = state ~= "ON"
+        if not writePower(player,row,option,requested) then
+            return row[2] .. " was not changed by the game."
+        end
         if isClient() then sendPlayerExtraInfo(player) end
         return row[2] .. (state == "ON" and " disabled." or " enabled.")
     elseif row.kind == "editor" then

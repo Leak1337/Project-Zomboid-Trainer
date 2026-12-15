@@ -122,8 +122,10 @@ end
 function Browser:filter(keep)
     local category,module = self.category.selected,self.module.selected
     self.query,self.cat,self.mod = self.search:getText(),category,module
-    self.results = Items.find(self.index,self.data,self.mode,self.query,
-        self.category.values[category],self.module.values[module])
+    local cat,mod = self.category.values[category],self.module.values[module]
+    local matches,ordered = Items.find(self.index,self.data,self.mode,self.query,cat,mod,self.previous)
+    self.results = matches
+    self.previous = self.mode == "All" and ordered and {category=cat,module=mod,query=self.query,rows=ordered} or nil
     self:displayPage(keep and self.page or 1,keep and self.selected and self.selected.id)
 end
 
@@ -201,6 +203,7 @@ function Browser:give()
     self.lastAdd = now
     self.pending = nil
     local count = Items.spawn(self.owner,entry,n)
+    self.capacityAt = nil
     if count > 0 and self.mode == "Recent" then
         self.page = 1
         self:filter(true)
@@ -270,6 +273,31 @@ function Browser:createChildren()
     self.previewBottom = qtyY-control-10
 end
 
+local function loadEstimate(player)
+    if player:isUnlimitedCarry() then return "Unlimited carry",false end
+    return player:getInventory():getCapacityWeight(), player:getMaxWeight()
+end
+
+local function rounded(value)
+    return math.floor(value*100+0.5)/100
+end
+
+function Browser:capacity(n)
+    local now = getTimestampMs()
+    if not self.capacityAt or now >= self.capacityAt then
+        self.capacityAt = now+500
+        local ok,load,limit = pcall(loadEstimate,self.owner)
+        self.load = ok and load or nil
+        self.limit = ok and limit or nil
+    end
+    if self.load == "Unlimited carry" then return self.load,false end
+    if type(self.load) ~= "number" or type(self.limit) ~= "number" or not self.weight or not n then
+        return "Quantity  1 - " .. Items.limit,false
+    end
+    local projected = self.load+self.weight*n
+    return "Load ~" .. rounded(projected) .. " / " .. self.limit,projected > self.limit
+end
+
 function Browser:preview(entry,n)
     local x,side,y = self.right,self.side,self.top
     self:drawRect(x,y,side,self.previewBottom-y-6,1,0.085,0.12,0.14)
@@ -282,13 +310,15 @@ function Browser:preview(entry,n)
     drawIcon(self,entry,x+(side-iconSize)/2,y+8,iconSize)
     y = y+iconSize+17
     local weight = self.weight
-    local weightText = weight and ("Weight " .. weight .. (n and ("   /   Total ~" .. math.floor(weight*n*100+0.5)/100) or "")) or "Weight unknown"
+    local weightText = weight and ("Weight " .. rounded(weight) .. (n and ("   /   Total ~" .. rounded(weight*n)) or "")) or "Weight unknown"
+    local loadText,over = self:capacity(n)
     local lines = {entry.name,entry.id,entry.category .. "  /  " .. entry.module,weightText,
-        "Quantity  1 - " .. Items.limit,not n and "Enter a whole number from 1 to 100." or self.message or ""}
+        loadText,not n and "Enter a whole number from 1 to 100." or self.message or (over and "Over carry capacity" or "")}
     for i,text in ipairs(lines) do
         local bright = i == 1 or i == 6
-        self:drawTextCentre(fit(text,side-14),x+side/2,y,bright and 0.9 or 0.66,
-            bright and 0.98 or 0.8,0.85,1,font)
+        local warning = i == 5 and over
+        self:drawTextCentre(fit(text,side-14),x+side/2,y,warning and 1 or bright and 0.9 or 0.66,
+            warning and 0.71 or bright and 0.98 or 0.8,warning and 0.33 or 0.85,1,font)
         y = y+spacing
     end
 end
@@ -316,6 +346,10 @@ function Browser:prerender()
     local item = self.list.items[self.list.selected]
     local entry = item and item.item
     local n = Items.quantity(self.amount:getText())
+    if self.lastQuantity ~= n then
+        self.lastQuantity = n
+        self:invalidate()
+    end
     if self.selected ~= entry then
         self:invalidate()
         self.selected = entry

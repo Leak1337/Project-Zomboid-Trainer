@@ -33,7 +33,7 @@ local function describe(item)
     local module = item:getModuleName() or "Unknown"
     local key = item:getDisplayCategory()
     local category = key and (getTextOrNull("IGUI_ItemCat_" .. key) or key) or "Other"
-    return {id=id, name=name, lower=string.lower(name), script=item, module=module, category=category,
+    return {id=id, name=name, lower=string.lower(name), lowerId=string.lower(id), script=item, module=module, category=category,
         search=string.lower(name .. " " .. id .. " " .. module .. " " .. category .. " " .. (key or ""))}
 end
 
@@ -91,7 +91,7 @@ local function matches(entry,terms)
     return true
 end
 
-function Items.find(index, data, mode, text, category, module)
+function Items.find(index, data, mode, text, category, module, previous)
     local terms = words(string.lower(text))
     local source = index.all
     if mode == "Recent" then
@@ -106,23 +106,33 @@ function Items.find(index, data, mode, text, category, module)
         end
     end
     if mode == "All" and #terms == 0 and not category and not module then return source end
-    local results, rest = {},{}
+    if mode == "All" and previous and previous.category == category and previous.module == module
+        and #previous.query > 0 and #text > #previous.query and string.sub(text,1,#previous.query) == previous.query then
+        source = previous.rows
+    end
+    local results, starts, rest, ordered = {},{},{},{}
     local query = table.concat(terms," ")
     for _, entry in ipairs(source) do
         if (mode ~= "Favorites" or data.favorites[entry.id])
             and (not category or entry.category == category)
             and (not module or entry.module == module) and matches(entry,terms) then
+            if mode == "All" then ordered[#ordered+1] = entry end
             if mode ~= "Recent" and query ~= "" and
-                (entry.lower == query or string.lower(entry.id) == query) then
+                (entry.lower == query or entry.lowerId == query) then
                 table.insert(results,entry)
+            elseif mode ~= "Recent" and query ~= "" and
+                (string.find(entry.lower,query,1,true) == 1 or string.find(entry.lowerId,query,1,true) == 1) then
+                table.insert(starts,entry)
             else
                 table.insert(rest,entry)
             end
         end
     end
-    if #results == 0 then return rest end
+    -- Preserve alphabetic order for the next keystroke, independent of display ranking.
+    if #results == 0 and #starts == 0 then return rest,ordered end
+    for _,entry in ipairs(starts) do table.insert(results,entry) end
     for _,entry in ipairs(rest) do table.insert(results,entry) end
-    return results
+    return results,ordered
 end
 
 local function readIcon(script)

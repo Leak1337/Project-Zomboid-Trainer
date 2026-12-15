@@ -331,6 +331,10 @@ function Panel:prerender()
     end
     self:drawText(label,first+10,top+stride*size+8,0.71,0.79,0.83,1,font)
     local mode = isMultiplayer() and "Multiplayer   /   Server permissions apply" or "Single-player"
+    if not isMultiplayer() then
+        mode = getDebug() and "Single-player   /   Debug powers ready"
+            or "Powers need -debug. Restart with Start Trainer."
+    end
     if selected > 0 and PZTCatalog[selected].kind == "travel" and self.query == "" and not isMultiplayer() then
         mode = "Position   " .. math.floor(self.owner:getX()) .. ", " ..
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())

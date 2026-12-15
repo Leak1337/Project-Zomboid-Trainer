@@ -1,4 +1,4 @@
-"""Build a reproducible installation archive from the mod directory only."""
+"""Build a reproducible installation archive with the optional Windows launcher."""
 
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -19,9 +19,9 @@ def build():
     for filename in ("LICENSE", "NOTICE"):
         if (MOD / filename).read_bytes() != (ROOT / filename).read_bytes():
             raise ValueError(f"{filename} differs from repository copy")
-    files = [MOD / "42/mod.info", MOD / "LICENSE", MOD / "NOTICE", *sorted(CLIENT.rglob("*.lua"))]
+    files = [ROOT / "Start Trainer.cmd", MOD / "42/mod.info", MOD / "LICENSE", MOD / "NOTICE", *sorted(CLIENT.rglob("*.lua"))]
     for path in files:
-        if b"[PZT-TEST]" in path.read_bytes():
+        if any(marker in path.read_bytes() for marker in (b"[PZT-TEST]", b"[PZT-LIVE]")):
             raise ValueError(f"Unexpected test harness in {path}")
     archive = ROOT / "dist" / f"{MOD.name}-{version}.zip"
     archive.parent.mkdir(exist_ok=True)

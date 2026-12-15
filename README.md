@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**1.2.0 · Local build**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
+**1.2.0 · Source build**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
 
 [**Latest published build**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/latest)　 · 　[All releases](https://github.com/Leak1337/Project-Zomboid-Trainer/releases)　 · 　[Changelog](CHANGELOG.md)　 · 　[License](LICENSE)
 
@@ -11,13 +11,16 @@
 Control your character, manage supplies and explore a test world from one searchable in-game panel. Pin frequently used actions, save three layouts and see which powers are running at a glance.
 
 > [!TIP]
-> **Local preview · 1.2.0** · Press **Left Ctrl + F9** to search the single-player item catalog, preview a batch and add it to your inventory. The published release may be older.
+> **1.2.0** · Press **Left Ctrl + F9** to search the single-player item catalog, preview a batch and add it to your inventory. The published release may be older. [Download the current source ZIP](https://github.com/Leak1337/Project-Zomboid-Trainer/archive/refs/heads/main.zip) for the latest changes.
 
 ## Quick start
 
-1. Close the game and extract the **mod ZIP** from the release. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
-2. Enable **Project Zomboid Trainer** in the game's **Mods** menu. For an existing save, also check **Load → More → Choose Mods**.
-3. Load a test world and press <kbd>F6</kbd>. Search for **God Mode**, press **Pin**, then open **Favorites** to find it again.
+1. Close the game and extract the ZIP. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`. In the source ZIP, open `Project-Zomboid-Trainer-main` first.
+2. For single-player powers, place `Start Trainer.cmd` beside `ProjectZomboid64.exe` and launch it, or add `-debug` to your launch options. This enables the game's debug tools for that session.
+3. Enable **Project Zomboid Trainer** in the game's **Mods** menu. For an existing save, also check **Load → More → Choose Mods**.
+4. Load a test world and press <kbd>F6</kbd>. Check for **Debug powers ready**, then click **OFF** beside **God Mode** to turn it on. **Pin** only adds a favorite.
+
+**Debug only** means the game needs a full restart with `-debug` for the Player, Actions, World and Tools tabs. The item spawner works independently. Multiplayer still requires server permissions.
 
 <details>
 <summary><strong>Check your folder layout or update an existing copy</strong></summary>
@@ -74,9 +77,9 @@ Drag the header to move the panel. Search across categories or choose a tab to c
 
 Open **Editors → Item Spawner** or press **Left Ctrl + F9**. The first open indexes visible items from the game and enabled mods in batches. The index is reused until you return to the main menu.
 
-1. **Find** · Search by display name, full ID, category or module. Try `apple`, `Base.Apple` or `apple food`. All words must match. Exact names and IDs appear first.
+1. **Find** · Search by display name, full ID, category or module. Try `apple`, `Base.Apple` or `apple food`. All words must match. Exact names and IDs come first, followed by prefix matches. Recent keeps its chronological order.
 2. **Narrow** · Combine the category and module dropdowns. A module is an item namespace. Mods can also add items to `Base`. **Reset** clears the filters.
-3. **Inspect** · Check the icon, full ID and estimated weight. Use the arrow keys in the search field to move between rows and pages. Missing icons use a placeholder.
+3. **Inspect** · Check the icon, full ID and estimated weight. The load preview compares your current inventory plus the batch with your carry limit. Amber indicates a likely overload. Containers and variable items may differ from their base weight. Use the arrow keys in the search field to move between rows and pages.
 4. **Add** · Choose 1, 5, 10 or 25, use **− / +**, or type a whole number from 1 to 100. Above ten, confirm within 4.5 seconds. The counter reports how many items the inventory accepted. A failed batch stops at the first rejection.
 
 **Favorites** and the **24 most recent distinct items** are stored per character. The amber mark beside a row indicates a favorite. Filters apply to both lists. Switching items or changing quantity cancels a pending confirmation.
@@ -161,7 +164,9 @@ lua tests/panel.lua "D:/Games/Project-Zomboid/Project Zomboid"
 python tools/package_mod.py
 ```
 
-The optional installation path checks 24 power definitions against the local game. The 1.2.0 tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions. Live gameplay, visual layout, mod-specific item behavior and a two-client LAN session still need verification on Build 42.22.2.
+The optional installation path checks 24 power definitions against the local game. The 1.2.0 tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions.
+
+An automated single-player scenario on Build 42.22.2 verified all 24 power switches at character creation with `-debug`. The two panel buttons for God Mode and Zombies Ignore You changed the character flags in both directions. The item browser indexed 4,894 entries and added three apples to the inventory. This check did not cover sustained gameplay, zombie encounters, visual layout, mod-specific items or a two-client LAN session.
 
 </details>
 

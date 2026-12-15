@@ -2,6 +2,8 @@
 local visible, press, die, allowed, opened, update, menu
 local deaths = {}
 local multiplayer, updates, now = false, 0, 1000
+local debugMode = true
+function getDebug() return debugMode end
 local player = { stats = {}, values = {}, data = {}, x = 10.5, y = 52.3, z = 1 }
 local function noop() end
 function player:isDead() return self.dead end
@@ -421,9 +423,44 @@ click(1)
 click(1)
 assert(not player.values.GodMod and player.values.Invisible and updates == 2)
 tab(1)
+multiplayer, debugMode = false, false
+for i=1,4 do
+  for _,row in ipairs(PZTCatalog[i].rows) do
+    local option, state = PZTActions.resolve(player, row)
+    assert(not option and state == "Debug only")
+    assert(PZTActions.execute(player, row) == "Debug only")
+  end
+end
+debugMode = true
+function player:isBuildCheat() return false end
+assert(PZTActions.execute(player,PZTCatalog[3].rows[1]) == "Building was not changed by the game.")
+assert(not player.values.BuildCheat)
+player.isBuildCheat = nil
+local godRow = PZTCatalog[1].rows[1]
+local godOption = ISAdminPowerUI.OptionById.GodMod
+local setter = godOption.setValue
+godOption.setValue = noop
+assert(PZTActions.execute(player, godRow) == "God Mode was not changed by the game.")
+godOption.setValue = setter
+assert(PZTActions.execute(player, godRow) == "God Mode enabled." and player.values.GodMod)
+assert(PZTActions.execute(player, godRow) == "God Mode disabled." and not player.values.GodMod)
 ISAdminPowerUI = nil
 draw()
 assert(not visible.rows[1].action.enable)
+function player:isGodMod() return self.god end
+function player:setGodMod(value) self.god = value end
+function player:isZombiesDontAttack() return self.ignored end
+function player:setZombiesDontAttack(value) self.ignored = value end
+local ignoreRow = PZTCatalog[1].rows[3]
+PZTActions.execute(player,godRow)
+PZTActions.execute(player,ignoreRow)
+assert(player.god and player.ignored)
+multiplayer = true
+assert(not PZTActions.resolve(player,godRow) and not PZTActions.resolve(player,ignoreRow))
+multiplayer = false
+PZTActions.execute(player,godRow)
+PZTActions.execute(player,ignoreRow)
+assert(not player.god and not player.ignored)
 player.dead = true
 die()
 press(64)

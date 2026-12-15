@@ -52,6 +52,9 @@ return function(player)
     items[#items].name = string.rep("Long item ",25)
     local inventory,created = {},0
     function player:getInventory() return inventory end
+    function player:isUnlimitedCarry() return self.unlimited end
+    function player:getMaxWeight() return 12 end
+    function inventory:getCapacityWeight() return 10 end
     function inventory:AddItem(item)
         if self.limit and #self >= self.limit then return nil end
         table.insert(self,item)
@@ -84,11 +87,26 @@ return function(player)
         ui.prev:click()
         draw()
         local function query(q) ui.search:setText(q) draw() end
+        for _,q in ipairs({"t","te","test","test [","test [22","test [222]","test","te","apple","apple food"}) do
+            query(q)
+            local fresh = PZTItems.find(ui.index,ui.data,"All",q)
+            assert(#fresh==#ui.results)
+            for i,entry in ipairs(fresh) do assert(entry == ui.results[i]) end
+        end
         query("Long item")
         assert(#ui.results==1 and #ui.list.items[1].shortName < #ui.selected.name)
         query("apple")
         assert(#ui.results==3 and ui.selected.id=="Base.Apple")
         assert(PZTItems.texture(ui.selected)=="Apple icon" and ui.weight==0.25)
+        local label,over = ui:capacity(8)
+        assert(not over and label=="Load ~12 / 12")
+        label,over = ui:capacity(9)
+        assert(over and label=="Load ~12.25 / 12")
+        player.unlimited=true
+        advance(600)
+        assert(ui:capacity(99)=="Unlimited carry")
+        player.unlimited=false
+        advance(600)
         ui.list:doDrawItem(0,ui.list.items[1],false)
         ui.list:doDrawItem(50,ui.list.items[2],true)
         ui.star:click()
