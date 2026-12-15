@@ -88,7 +88,7 @@ function ISButton:new(x,y,width,height,title,target,callback)
         click = function(self) assert(self.visible) callback(target,self) end
     }
 end
-for _, name in ipairs({"ISPanel","ISButton","ISTextEntryBox"}) do package.loaded["ISUI/"..name] = true end
+for _, name in ipairs({"ISPanel","ISButton","ISTextEntryBox","ISCollapsableWindow"}) do package.loaded["ISUI/"..name] = true end
 package.path = "ProjectZomboidTrainer/42/media/lua/client/?.lua;" .. package.path
 local testItems = dofile("tests/items.lua")(player)
 require "PZTPanel"
@@ -118,7 +118,32 @@ ISSpawnVehicleUI = window("Vehicles")
 ISPlayerStatsUI = window("Character")
 ClimateControlDebug = window("Climate")
 ISSpawnHordeUI = window("Horde")
-ISCraftRecipeDbgWindow = window("Recipes")
+ISCollapsableWindow = ISPanel:derive()
+ISCollapsableWindow.setResizable,ISCollapsableWindow.instantiate = noop,noop
+function ISCollapsableWindow:titleBarHeight() return 20 end
+function ISCollapsableWindow:addToUIManager() opened = "Recipes" end
+ISCollapsableWindow.removeFromUIManager = noop
+ISCraftRecipeOverviewPanel = {}
+function ISCraftRecipeOverviewPanel:new()
+    local panel = {initialise=noop,onResize=noop,entryBox=ISTextEntryBox:new()}
+    panel.entryBox.target = panel
+    panel.entryBox.getInternalText = panel.entryBox.getText
+    panel.list = {items={{item={name="Apple Pie",recipe={getName=function() return "Pie" end},fulltype="Base.Pie"}}},
+        setYScroll=noop,clear=function(self) self.items={} end,
+        addItem=function(self,name,item) table.insert(self.items,{item=item}) end}
+    function panel:onRecipeListSelected(item) self.selected = item end
+    return panel
+end
+local frame = PZTRecipes.open(player)
+local box = frame.overview.entryBox
+box:setText("[")
+box.onTextChange(box)
+assert(not frame.overview.selected)
+box:setText("BASE.PIE")
+box.onTextChange(box)
+assert(frame.overview.selected.name=="Apple Pie")
+frame:close()
+opened = nil
 local function draw() visible:prerender() end
 local function tab(i) visible.tabs[i]:click() draw() end
 local function click(i) visible.rows[i].action:click() if visible then draw() end end
@@ -228,6 +253,17 @@ assert(player.x == 10.5)
 click(7)
 click(7)
 assert(player.x == 25)
+local back = visible.prefs.places.back
+local teleport = player.teleportTo
+player.teleportTo = noop
+assert(PZTActions.execute(player,PZTCatalog[7].rows[2],true):find("not reached",1,true))
+assert(visible.prefs.places.back == back)
+player.teleportTo = teleport
+visible.prefs.places["3"] = {x=25,y=player.y,z=player.z}
+assert(PZTActions.execute(player,PZTCatalog[7].rows[6],true):find("Already",1,true))
+assert(visible.prefs.places.back == back)
+visible.prefs.places["3"].z = 32
+assert(not PZTActions.resolve(player,PZTCatalog[7].rows[6]))
 click(2)
 assert(visible.pending)
 player.vehicle = true
@@ -239,6 +275,12 @@ click(2)
 assert(player.x == 25 and visible.pending)
 search("gOD mode")
 assert(#visible.results == 1)
+visible.search:setText("Invisible")
+local before = player.values.GodMod
+visible.rows[1].action:click()
+visible.rows[1].pin:click()
+assert(player.values.GodMod == before and not visible.prefs.pins.GodMod)
+visible.search:setText("gOD mode")
 visible.rows[1].pin:click()
 press(64)
 press(64)
@@ -251,7 +293,11 @@ search("[")
 assert(#visible.results == 0)
 search("e")
 assert(visible.pages > 1)
+local previousRow = visible.rows[1].pin.row
+local previousPin = visible.prefs.pins[previousRow[1]]
 visible.next:click()
+visible.rows[1].pin:click()
+assert(visible.prefs.pins[previousRow[1]] == previousPin)
 draw()
 assert(visible.page == 2 and visible.rows[1].action.row == visible.results[8])
 visible.prev:click()
@@ -347,8 +393,11 @@ click(1)
 assert(player.speed == 1)
 menu()
 assert(player.speed == 0.8 and #PZTActions.active(player)==0)
+assert(not visible)
+press(65)
 local body = dofile("tests/health.lua")(player)
 character(tab,click,search,draw,function() return visible end,menu)
+press(65)
 tab(11)
 assert(visible.pages == 4)
 click(1)
@@ -380,6 +429,7 @@ click(2)
 click(2)
 menu()
 assert(#PZTActions.active(player)==0)
+press(65)
 tab(1)
 press(64)
 press(65)

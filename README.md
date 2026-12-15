@@ -55,6 +55,8 @@ Drag the header to move the panel. Search across categories or choose a tab to c
 
 ## Choose a tool
 
+Open **Editors → Recipe Browser** to search the game's recipe overview by name or ID. The trainer opens the overview directly to avoid an icon tab crash in Build 42.22.2.
+
 | Tab | What you can do | Availability |
 | --- | --- | --- |
 | **Player** | Toggle God Mode, invisibility, zombie protection, unlimited endurance, unlimited carry weight and health tools. | Solo · Server role |
@@ -168,7 +170,9 @@ python tools/package_mod.py
 
 The optional installation path checks 24 power definitions against the local game. The 1.2.0 tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions.
 
-An automated single-player scenario on Build 42.22.2 verified all 24 power switches at character creation with `-debug`. The two panel buttons for God Mode and Zombies Ignore You changed the character flags in both directions. The item browser indexed 4,894 entries and added three apples to the inventory. This check did not cover sustained gameplay, zombie encounters, visual layout, mod-specific items or a two-client LAN session.
+Automated single-player scenarios on Build 42.22.2 exercised the trainer at character creation. All 24 debug powers switched on and off. The item browser indexed 4,894 entries and added three apples to the inventory. The recipe browser loaded 965 entries. Counts vary with game version and enabled mods.
+
+In normal mode, scripted player and zombie updates restored a damaged hand and cleared a zombie's target. These checks cover individual updates. Sustained gameplay, attacks already in progress, visual layout, mod-specific items and two-client LAN sessions still need verification.
 
 </details>
 

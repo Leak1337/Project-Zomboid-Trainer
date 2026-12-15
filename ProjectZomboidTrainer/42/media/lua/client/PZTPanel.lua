@@ -151,7 +151,8 @@ end
 
 function Panel:pin(b)
     local row = b.row
-    if not row then return end
+    if not row or string.lower(self.search:getText()) ~= self.query then return end
+    if self.results[(self.page-1)*size+b.slot] ~= row then return end
     local pins = self.prefs.pins
     pins[row[1]] = not pins[row[1]] or nil
     self.query = nil
@@ -164,7 +165,8 @@ function Panel:activate(b)
     local player = playerNow()
     if player ~= self.owner then return closePanel() end
     local row = b.row
-    if not row or not b.enable then return end
+    if not row or not b.enable or string.lower(self.search:getText()) ~= self.query then return end
+    if self.results[(self.page-1)*size+b.slot] ~= row then return end
     if selected == activeTab and self.query == "" and row.kind ~= "active" then
         if row[1] == "XPBoost" then
             PZTCharacter.stop(player)
@@ -244,6 +246,8 @@ function Panel:createChildren()
             pin = button(self, right-pinWidth, y, pinWidth, "Pin", Panel.pin),
             action = button(self, right-pinWidth-actionWidth-8, y, actionWidth, "", Panel.activate),
         }
+        self.rows[i].action.slot = i
+        self.rows[i].pin.slot = i
     end
     local y = top+size*stride
     self.prev = button(self, right-2*pinWidth-8, y, pinWidth, "<", Panel.turnPage, -1)
@@ -396,3 +400,7 @@ end
 
 Events.OnKeyPressed.Add(onKeyPressed)
 Events.OnPlayerDeath.Add(closePanel)
+Events.OnMainMenuEnter.Add(function()
+    closePanel()
+    selected, lastX, lastY = 1, nil, nil
+end)

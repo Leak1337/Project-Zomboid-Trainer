@@ -2,6 +2,9 @@
 
 ## 1.2.0 · Unreleased
 
+- Fixed the recipe browser crash on Build 42.22.2 and added literal search by name or ID.
+- Ignore stale buttons after search or page changes and close the trainer when leaving a world.
+- Verify XP changes and travel destinations before reporting success. Preserve the return location on failed or same-tile trips.
 - Added Rapid Heal and Clear Zombie Targets for normal single-player sessions. The native powers remain available in debug mode.
 - Added a Windows launcher for single-player debug powers and a startup hint for normal sessions.
 - Bind 14 single-player powers directly to the character, including God Mode and Zombies Ignore You, even if the admin panel is missing.

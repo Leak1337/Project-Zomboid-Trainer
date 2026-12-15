@@ -50,6 +50,12 @@ return function(player)
         search("Cooking")
         click(1)
         assert(current().detail == perks.Cooking and not current().rows[1].pin.visible)
+        local add = player.AddXP
+        player.AddXP = function() end
+        twice(2)
+        assert(current().message:find("did not apply",1,true))
+        assert(PZTActions.execute(player,PZTCatalog[12].rows[3],true) == "0 skills raised.")
+        player.AddXP = add
         twice(2)
         assert(perks.Cooking.xp == 100)
         twice(5)

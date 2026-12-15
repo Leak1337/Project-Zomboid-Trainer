@@ -35,7 +35,7 @@ local function setXP(player,perk,target)
     local ok, err = pcall(function() xp:AddXP(perk,delta,false,false,false,false) end)
     editing = false
     if not ok then error(tostring(err)) end
-    return true
+    return math.abs(xp:getXP(perk)-total) < 0.001
 end
 
 local function bonus(player,perk,amount)
@@ -176,7 +176,8 @@ function C.apply(player,row,value,state,confirmed)
         local changed = 0
         for key,perk in pairs(registry) do
             if not row.ids or key == row.ids[1] or key == row.ids[2] then
-                if player:getPerkLevel(perk) < row.level and setXP(player,perk,perk:getTotalXpForLevel(row.level)) then
+                if player:getPerkLevel(perk) < row.level and setXP(player,perk,perk:getTotalXpForLevel(row.level))
+                        and player:getPerkLevel(perk) >= row.level then
                     changed = changed+1
                 end
             end
@@ -190,7 +191,7 @@ function C.apply(player,row,value,state,confirmed)
         else
             target = value:getTotalXpForLevel(id == "Max" and 10 or level + (id == "Up" and 1 or -1))
         end
-        setXP(player,value,target)
+        if not setXP(player,value,target) then return "The game did not apply the requested XP." end
         return value:getName() .. " / Level " .. player:getPerkLevel(value) .. " / " .. math.floor(player:getXp():getXP(value)) .. " XP"
     end
 end

@@ -5,6 +5,7 @@ require "PZT/Health"
 require "PZT/Protection"
 require "PZT/Character"
 require "PZT/ItemBrowser"
+require "PZT/Recipes"
 
 PZTActions = {}
 local A = PZTActions
@@ -34,6 +35,8 @@ end
 
 local function validPlace(place)
     return type(place) == "table" and finite(place.x) and finite(place.y) and finite(place.z)
+        and math.abs(place.x) < 2147483647 and math.abs(place.y) < 2147483647
+        and place.z >= -32 and place.z < 32
 end
 
 local function position(p)
@@ -61,8 +64,8 @@ local function editor(row)
             show(ISSpawnHordeUI:new(0, 0, player, player:getCurrentSquare()))
         end
     end
-    local windows = { Character = ISPlayerStatsUI,
-        Climate = ClimateControlDebug, Recipes = ISCraftRecipeDbgWindow }
+    if row[1] == "Recipes" then return ISCraftRecipeOverviewPanel and PZTRecipes.open end
+    local windows = { Character = ISPlayerStatsUI, Climate = ClimateControlDebug }
     local window = windows[row[1]]
     if window and window.OnOpenPanel then
         return function() window.OnOpenPanel() end
@@ -288,6 +291,7 @@ function A.execute(player, row, confirmed)
     elseif row.kind == "travel" then
         local places = A.preferences(player).places
         local here = position(player)
+        if not validPlace(here) then return "Current position is unavailable." end
         if row[3] == "save" then
             if state == "Replace" and not confirmed then
                 return "Click again to replace the saved location.", "confirm"
@@ -296,8 +300,12 @@ function A.execute(player, row, confirmed)
             return "Location " .. row[4] .. " saved at " .. coords(here)
         end
         if not confirmed then return "Click again to travel to " .. coords(option), "confirm" end
+        if coords(here) == coords(option) then return "Already on the destination tile." end
         player:teleportTo(option.x, option.y, option.z)
+        if coords(position(player)) ~= coords(option) then
+            return "Destination not reached. Return location unchanged."
+        end
         places.back = here
-        return "Travel requested to " .. coords(option)
+        return "Traveled to " .. coords(option)
     end
 end
