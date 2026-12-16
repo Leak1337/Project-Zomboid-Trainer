@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 · Unreleased
+## 1.3.0 · 2026-12-16
 
 - Ask again if a travel destination or the set of active powers changes during confirmation.
 - Ignore item quantities that have not yet appeared in the preview and clicks from closed windows.
@@ -9,7 +9,6 @@
 - Reject missing or unreferenced trainer modules before writing a release archive.
 - Show active God Mode, Invisibility and No Clip as read-only when the server role cannot change them.
 - Ignore stale multiplayer power clicks after a state or permission change.
-
 - Require both server capabilities for Zombies Ignore You and recheck them before changing the player.
 - Added headless role tests using the game's Lua callbacks and checks for long-running solo effects.
 - Fixed the recipe browser crash on Build 42.22.2 and added literal search by name or ID.
@@ -25,8 +24,6 @@
 - Added category and module filters, icons, weight previews, per-character favorites and a history of 24 distinct items.
 - Added keyboard navigation, quantity controls, confirmation above ten items and partial inventory feedback.
 - Covered large simulated catalogs, invalid definitions, stale selections, interrupted batches and multiplayer restrictions.
-
-## 1.1.2 · Unreleased
 
 - Added searchable single-player skill and trait editors with confirmation and conflict checks.
 - Added three minimum-level presets, a max-all action and an XP multiplier for positive rewards.

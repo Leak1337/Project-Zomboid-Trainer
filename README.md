@@ -2,20 +2,27 @@
 
 <div align="center">
 
-**1.2.0 · Source build**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
+**v1.3.0**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
 
-[**Latest published build**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/latest)　 · 　[All releases](https://github.com/Leak1337/Project-Zomboid-Trainer/releases)　 · 　[Changelog](CHANGELOG.md)　 · 　[License](LICENSE)
+[**Download v1.3.0 for Windows (ZIP)**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip)  ·  [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip.sha256)  ·  [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.3.0)  ·  [Changelog](CHANGELOG.md)  ·  [License](LICENSE)
 
 </div>
 
 Control your character, manage supplies and explore a test world from one searchable in-game panel. Pin frequently used actions, save three layouts and see which powers are running at a glance.
 
 > [!TIP]
-> **1.2.0** · Press **Left Ctrl + F9** to search the single-player item catalog, preview a batch and add it to your inventory. The published release may be older. [Download the current source ZIP](https://github.com/Leak1337/Project-Zomboid-Trainer/archive/refs/heads/main.zip) for the latest changes.
+> Press **F6** to open the trainer or **Left Ctrl + F9** to jump straight to the single-player item spawner.
+
+## What's new since 1.1.1
+
+- **Item spawner** · Search by name or ID, filter by module, preview carry weight and save favorites.
+- **Character editor** · Adjust skills and XP, apply presets and see trait conflicts before making changes.
+- **Multiplayer** · See host-controlled powers marked **ON (locked)**. The panel ignores clicks if the switch changed since it was drawn.
+- **Confirmations** · Review a changed destination or list of active powers before applying the action.
 
 ## Quick start
 
-1. Close the game and extract the ZIP. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`. In the source ZIP, open `Project-Zomboid-Trainer-main` first.
+1. Close the game and extract [ProjectZomboidTrainer-1.3.0.zip](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip). Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
 2. For single-player powers, place `Start Trainer.cmd` beside `ProjectZomboid64.exe` and launch it, or add `-debug` to your launch options. This enables the game's debug tools for that session.
 3. Enable **Project Zomboid Trainer** in the game's **Mods** menu. For an existing save, also check **Load → More → Choose Mods**.
 4. Load a test world and press <kbd>F6</kbd>. Check for **Debug powers ready**, then click **OFF** beside **God Mode** to turn it on. **Pin** only adds a favorite.
@@ -171,7 +178,7 @@ lua tests/panel.lua "D:/Games/Project-Zomboid/Project Zomboid"
 python tools/package_mod.py
 ```
 
-The optional installation path checks 24 power definitions against the local game. The 1.2.0 tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions.
+The optional installation path checks 24 power definitions against the local game. The headless tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions.
 
 Automated single-player scenarios on Build 42.22.2 exercised the trainer at character creation. All 24 debug powers switched on and off. The item browser indexed 4,894 entries and added three apples to the inventory. The recipe browser loaded 965 entries. Counts vary with game version and enabled mods.
 
