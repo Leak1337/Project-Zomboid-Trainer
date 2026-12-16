@@ -167,6 +167,16 @@ function Panel:activate(b)
     local row = b.row
     if not row or not b.enable or string.lower(self.search:getText()) ~= self.query then return end
     if self.results[(self.page-1)*size+b.slot] ~= row then return end
+    if row.kind == "power" and isMultiplayer() then
+        local _, current = A.resolve(player,row)
+        if current ~= b.powerState then
+            self:resetFeedback()
+            self.message = "Player state or permissions changed. Review the switch."
+            self.untilTime = getTimestampMs()+4500
+            if selected == activeTab and self.query == "" then self:filter(true) end
+            return
+        end
+    end
     if selected == activeTab and self.query == "" and row.kind ~= "active" then
         if row[1] == "XPBoost" then
             PZTCharacter.stop(player)
@@ -267,8 +277,9 @@ function Panel:drawRow(slot, row, i)
     local y = top+(i-1)*stride
     self:drawRect(first,y,self.width-first-gap,stride-8,1,stripe.r,stripe.g,stripe.b)
     local option, state, hint = A.resolve(self.owner, row)
+    action.powerState = row.kind == "power" and state or nil
     if self.pending == row and not option then self:resetFeedback() end
-    local active = state == "ON" or PZTSurvival.enabled(self.owner,row) or PZTCharacter.enabled(self.owner,row)
+    local active = state == "ON" or state == "ON (locked)" or PZTSurvival.enabled(self.owner,row) or PZTCharacter.enabled(self.owner,row)
     if active then self:drawRect(first,y,3,stride-8,1,0.18,0.84,0.68) end
     icon(self,row.kind,first+8,y+math.floor((stride-8)/2)-7,active)
     local title = row.kind == "power" and option and option.label or row[2]

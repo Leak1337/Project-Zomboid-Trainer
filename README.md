@@ -139,7 +139,7 @@ Profiles store the panel key, size, opacity and pins. Loading or resetting a lay
 
 Install the same version on the host and clients. Add `ProjectZomboidTrainer` to the server's Mods list and restart the server. Grant each player only the capabilities they need. For example, `ToggleGodModHimself` permits personal God Mode.
 
-On Build 42.22.2, **Zombies Ignore You** needs both `ManipulateZombie` for the admin menu and `UseZombieDontAttackCheat` for the character. If either permission is missing, the trainer shows **Locked**. Start multiplayer normally. The single-player debug launcher does not grant server permissions.
+On Build 42.22.2, **Zombies Ignore You** needs both `ManipulateZombie` for the admin menu and `UseZombieDontAttackCheat` for the character. If either permission is missing, the trainer shows **Locked**. If a power changes between drawing the switch and clicking it, the trainer skips the click. Check the refreshed switch before trying again. Start multiplayer normally. The single-player debug launcher does not grant server permissions.
 
 The trainer targets the first local player. It checks the current role again when an action is clicked. The same permissions apply in search, Favorites and Active.
 
@@ -150,6 +150,7 @@ The trainer targets the first local player. It checks the current role again whe
 | --- | --- |
 | Panel will not open | Load a live character, check the save's mod list and try Left Ctrl + F6. |
 | Locked | Ask the host to review the matching role capability. |
+| ON (locked) | God Mode, Invisibility or No Clip is active on your character. Only someone with permission can change it. |
 | Solo only | This action is disabled in multiplayer. |
 | Unavailable | Look for `[PZT]` in `Zomboid\console.txt`. Failed lookups retry after five seconds. |
 | Invalid location | Save a fresh position and confirm replacement of the affected slot. |
@@ -176,7 +177,9 @@ Automated single-player scenarios on Build 42.22.2 exercised the trainer at char
 
 In a running single-player world, a zombie entered its attack state 17 times over 950 ticks. With God Mode active and zombie protection and invisibility off, health stayed at 100. The character took damage 28 ticks after God Mode was switched off. Separate normal-mode checks restored a damaged hand and cleared a zombie's target.
 
-The local server accepted connections for an admin and a regular user. The headless tests simulate player and network calls using the game's Lua callbacks. To check a role export, pass a second argument to `tests/panel.lua` with the path to a text file containing one role name and its space-separated capability names per line, including `user` and `admin`. Sustained live play, third-party mod compatibility and simultaneous in-world LAN synchronization remain unverified.
+The local server accepted connections for an admin and a regular user. The headless tests simulate player and network calls using the game's Lua callbacks. To check a role export, pass a second argument to `tests/panel.lua` with the path to a text file containing one role name and its space-separated capability names per line, including `user` and `admin`.
+
+A separate loopback test connected two built-in headless clients to a local 42.22.2 server. Both tracked each other's movement and received an `ExtraInfo` packet for each of four server-issued God Mode changes. The server applied each change to the intended player. These clients do not run the trainer UI. Packet receipt alone cannot confirm the displayed state, trainer-initiated changes or behavior across separate LAN machines.
 
 </details>
 

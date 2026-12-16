@@ -483,6 +483,20 @@ tab(1)
 allowed = "GodMod"
 draw()
 assert(visible.rows[1].action.enable and not visible.rows[2].action.enable)
+-- The host enabled God Mode after the last draw. A stale OFF click must not undo it.
+player.values.GodMod = true
+click(1)
+assert(player.values.GodMod and updates == 0 and visible.rows[1].action.title == "ON")
+allowed = nil
+draw()
+assert(not visible.rows[1].action.enable and visible.rows[1].action.title == "ON (locked)")
+assert(#PZTActions.active(player)==0)
+assert(PZTActions.execute(player,PZTCatalog[1].rows[1]) == "ON (locked)" and updates==0)
+player.values.GodMod = false
+draw()
+assert(visible.rows[1].action.title == "Locked")
+allowed = "GodMod"
+draw()
 click(1)
 allowed = nil
 click(1)

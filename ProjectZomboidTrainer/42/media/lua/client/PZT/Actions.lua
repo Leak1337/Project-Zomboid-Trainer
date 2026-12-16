@@ -143,6 +143,13 @@ local function power(player, row)
         local role = player:getRole()
         if not isClient() or not role or not option.capability or
                 not role:hasCapability(option.capability) then
+            -- A host may set these flags even when the recipient cannot.
+            -- Never expose the setter or include them in Disable Active Powers.
+            local id = row[1]
+            if isClient() and role and (id == "GodMod" or id == "Invisible" or id == "NoClip")
+                    and powerState(player,row,option) then
+                return nil, "ON (locked)", "Active on your character. Your server role cannot change it."
+            end
             return nil, "Locked", "The server must grant this power to your role."
         end
         -- Build 42 checks ManipulateZombie in the menu and a separate

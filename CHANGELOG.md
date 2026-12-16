@@ -2,6 +2,9 @@
 
 ## 1.2.0 · Unreleased
 
+- Show active God Mode, Invisibility and No Clip as read-only when the server role cannot change them.
+- Ignore stale multiplayer power clicks after a state or permission change.
+
 - Require both server capabilities for Zombies Ignore You and recheck them before changing the player.
 - Added headless role tests using the game's Lua callbacks and checks for long-running solo effects.
 - Fixed the recipe browser crash on Build 42.22.2 and added literal search by name or ID.
