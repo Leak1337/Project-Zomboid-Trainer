@@ -139,6 +139,8 @@ Profiles store the panel key, size, opacity and pins. Loading or resetting a lay
 
 Install the same version on the host and clients. Add `ProjectZomboidTrainer` to the server's Mods list and restart the server. Grant each player only the capabilities they need. For example, `ToggleGodModHimself` permits personal God Mode.
 
+On Build 42.22.2, **Zombies Ignore You** needs both `ManipulateZombie` for the admin menu and `UseZombieDontAttackCheat` for the character. If either permission is missing, the trainer shows **Locked**. Start multiplayer normally. The single-player debug launcher does not grant server permissions.
+
 The trainer targets the first local player. It checks the current role again when an action is clicked. The same permissions apply in search, Favorites and Active.
 
 <details>
@@ -172,7 +174,9 @@ The optional installation path checks 24 power definitions against the local gam
 
 Automated single-player scenarios on Build 42.22.2 exercised the trainer at character creation. All 24 debug powers switched on and off. The item browser indexed 4,894 entries and added three apples to the inventory. The recipe browser loaded 965 entries. Counts vary with game version and enabled mods.
 
-In normal mode, scripted player and zombie updates restored a damaged hand and cleared a zombie's target. These checks cover individual updates. Sustained gameplay, attacks already in progress, visual layout, mod-specific items and two-client LAN sessions still need verification.
+In a running single-player world, a zombie entered its attack state 17 times over 950 ticks. With God Mode active and zombie protection and invisibility off, health stayed at 100. The character took damage 28 ticks after God Mode was switched off. Separate normal-mode checks restored a damaged hand and cleared a zombie's target.
+
+The local server accepted connections for an admin and a regular user. The headless tests simulate player and network calls using the game's Lua callbacks. To check a role export, pass a second argument to `tests/panel.lua` with the path to a text file containing one role name and its space-separated capability names per line, including `user` and `admin`. Sustained live play, third-party mod compatibility and simultaneous in-world LAN synchronization remain unverified.
 
 </details>
 

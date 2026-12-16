@@ -21,7 +21,7 @@ def build():
             raise ValueError(f"{filename} differs from repository copy")
     files = [ROOT / "Start Trainer.cmd", MOD / "42/mod.info", MOD / "LICENSE", MOD / "NOTICE", *sorted(CLIENT.rglob("*.lua"))]
     for path in files:
-        if any(marker in path.read_bytes() for marker in (b"[PZT-TEST]", b"[PZT-LIVE]")):
+        if any(marker in path.read_bytes() for marker in (b"[PZT-TEST]", b"[PZT-LIVE]", b"[LAN-QA]", b"qa-login.txt")):
             raise ValueError(f"Unexpected test harness in {path}")
     archive = ROOT / "dist" / f"{MOD.name}-{version}.zip"
     archive.parent.mkdir(exist_ok=True)

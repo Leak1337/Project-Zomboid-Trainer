@@ -435,6 +435,24 @@ press(64)
 press(65)
 multiplayer = true
 press(64)
+do
+    local original = player.hasCapability
+    local zombie = PZTCatalog[1].rows[3]
+    local originalCaps = Capability
+    Capability = {UseZombieDontAttackCheat="ZombieSetter"}
+    local grants = {}
+    function player:hasCapability(cap) return grants[cap] == true end
+    for _,cap in ipairs({"ZombiesDontAttack","ZombieSetter"}) do
+        grants[cap] = true
+        assert(PZTActions.execute(player,zombie) == "Locked")
+        grants[cap] = nil
+    end
+    grants.ZombiesDontAttack,grants.ZombieSetter = true,true
+    assert(PZTActions.resolve(player,zombie))
+    grants.ZombieSetter = nil
+    assert(PZTActions.execute(player,zombie) == "Locked")
+    player.hasCapability,Capability = original,originalCaps
+end
 ctrl = true
 press(67)
 ctrl = false
@@ -508,6 +526,25 @@ assert(not zombie.target)
 zombie.target = {}
 player.zombieUpdate(zombie)
 assert(zombie.target)
+-- Two simulated hours at 50 updates per second, with recurring injuries
+-- and a second target that the trainer must never change.
+do
+    local other = {}
+    for tick=1,360000 do
+        now = now+20
+        if tick%300 == 0 then body.parts.Head.health = 60 end
+        update(player)
+        assert(body:getHealth()==100)
+        zombie.target = tick%2==0 and player or other
+        player.zombieUpdate(zombie)
+        if tick%2==0 then assert(not zombie.target) else assert(zombie.target==other) end
+        if tick%3000==0 then
+            draw()
+            assert(#PZTActions.active(player)==2)
+        end
+    end
+    print("360,000 simulated player and zombie updates passed")
+end
 tab(9)
 assert(#visible.results == 3)
 click(1)
@@ -585,4 +622,8 @@ if arg and arg[1] then
         end
     end
     print(count .. " power definitions verified against game files")
+    if arg[2] then
+        multiplayer,player.dead = true,false
+        dofile("tests/roles.lua")(arg[2],player,function() return updates end)
+    end
 end

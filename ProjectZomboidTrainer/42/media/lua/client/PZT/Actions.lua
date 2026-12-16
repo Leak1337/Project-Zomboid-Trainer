@@ -145,6 +145,14 @@ local function power(player, row)
                 not role:hasCapability(option.capability) then
             return nil, "Locked", "The server must grant this power to your role."
         end
+        -- Build 42 checks ManipulateZombie in the menu and a separate
+        -- capability in the character setter. Require both at click time.
+        if row[1] == "ZombiesDontAttack" then
+            local required = Capability and Capability.UseZombieDontAttackCheat
+            if not required or not role:hasCapability(required) then
+                return nil, "Locked", "Your role also needs UseZombieDontAttackCheat."
+            end
+        end
     end
     local value = powerState(player,row,option)
     return option, value and "ON" or "OFF", option.tooltip
