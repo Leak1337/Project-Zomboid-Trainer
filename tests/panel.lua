@@ -135,6 +135,10 @@ function ISCraftRecipeOverviewPanel:new()
     return panel
 end
 local frame = PZTRecipes.open(player)
+local removed = false
+frame.removeFromUIManager = function() removed = true end
+for _,onDeath in ipairs(deaths) do onDeath({}) end
+assert(not removed)
 local box = frame.overview.entryBox
 box:setText("[")
 box.onTextChange(box)
@@ -143,6 +147,7 @@ box:setText("BASE.PIE")
 box.onTextChange(box)
 assert(frame.overview.selected.name=="Apple Pie")
 frame:close()
+assert(removed)
 opened = nil
 local function draw() visible:prerender() end
 local function tab(i) visible.tabs[i]:click() draw() end
@@ -177,6 +182,8 @@ god.getValue = getter
 now = now + 5001
 draw()
 assert(visible.rows[1].action.enable)
+for _,onDeath in ipairs(deaths) do onDeath({}) end
+assert(visible and visible.owner == player)
 assert(visible.y >= 0 and visible.y+visible.height <= 720)
 for i=1,4 do
     tab(i)
@@ -210,6 +217,8 @@ for i,row in ipairs(PZTCatalog[6].rows) do
     tab(6)
     click(i)
     if row[1] == "Items" then
+        for _,onDeath in ipairs(deaths) do onDeath({}) end
+        assert(visible == PZTItemBrowser.current() and visible)
         testItems(visible,draw,function(ms) now=now+ms end)
         visible:back()
         draw()
@@ -273,6 +282,10 @@ player.vehicle = nil
 draw()
 click(2)
 assert(player.x == 25 and visible.pending)
+visible.prefs.places["1"].x = 14
+click(2)
+assert(player.x == 25 and visible.pending)
+visible.prefs.places["1"].x = 10.5
 search("gOD mode")
 assert(#visible.results == 1)
 visible.search:setText("Invisible")
@@ -350,6 +363,12 @@ click(2)
 assert(not player.values.GodMod and #visible.results == 2)
 click(1)
 assert(visible.pending and player.values.Invisible)
+player.values.GodMod = true
+click(1)
+assert(visible.pending and player.values.GodMod and player.values.Invisible)
+player.values.GodMod = false
+click(1)
+assert(visible.pending and player.values.Invisible)
 click(1)
 assert(not player.values.Invisible and #visible.results == 1)
 player.weight,player.speed = 80,0.8
@@ -368,6 +387,11 @@ click(3)
 assert(player.weight == 81)
 click(4)
 assert(player.weight == 80)
+for _,weight in ipairs({145,25}) do
+    player.weight = weight
+    draw()
+    assert(not visible.rows[3].action.enable and not visible.rows[4].action.enable)
+end
 player.weight = 130
 draw()
 assert(not visible.rows[3].action.enable)

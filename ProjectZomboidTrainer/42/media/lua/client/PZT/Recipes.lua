@@ -47,11 +47,13 @@ function PZTRecipes.open(player)
         table.insert(panel.sourceRows,item)
     end
     panel.entryBox.onTextChange = search
-    frame.overview = panel
+    frame.overview, frame.pztOwner = panel, player
     frame:addToUIManager()
     current = frame
     return frame
 end
 
 Events.OnMainMenuEnter.Add(close)
-Events.OnPlayerDeath.Add(close)
+Events.OnPlayerDeath.Add(function(player)
+    if current and current.pztOwner == player then close() end
+end)

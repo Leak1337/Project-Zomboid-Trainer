@@ -150,6 +150,7 @@ function Panel:turnPage(b)
 end
 
 function Panel:pin(b)
+    if self ~= panel then return end
     local row = b.row
     if not row or string.lower(self.search:getText()) ~= self.query then return end
     if self.results[(self.page-1)*size+b.slot] ~= row then return end
@@ -159,9 +160,27 @@ function Panel:pin(b)
     self:filter()
 end
 
+-- Bind confirmation to the target the player reviewed on the first click.
+local function confirmationState(player,row)
+    if row.kind == "active" then
+        local ids = {}
+        for _,power in ipairs(A.active(player)) do table.insert(ids,power[1]) end
+        return table.concat(ids,",")
+    elseif row.kind == "travel" then
+        local place = A.preferences(player).places[row[4]]
+        if type(place) == "table" then
+            return tostring(place.x) .. "," .. tostring(place.y) .. "," .. tostring(place.z)
+        end
+    elseif row.trait then
+        local _,state = A.resolve(player,row)
+        return state
+    end
+end
+
 local openPanel
 
 function Panel:activate(b)
+    if self ~= panel then return end
     local player = playerNow()
     if player ~= self.owner then return closePanel() end
     local row = b.row
@@ -178,6 +197,7 @@ function Panel:activate(b)
         end
     end
     if selected == activeTab and self.query == "" and row.kind ~= "active" then
+        if row.kind == "speed" or row[1] == "XPBoost" then self:resetFeedback() end
         if row[1] == "XPBoost" then
             PZTCharacter.stop(player)
             return self:filter(true)
@@ -191,10 +211,7 @@ function Panel:activate(b)
     end
     local now = getTimestampMs()
     local confirmed = self.pending == row and now < self.untilTime
-    if confirmed and row.trait then
-        local _, current = A.resolve(player,row)
-        confirmed = self.pendingState == current
-    end
+    if confirmed then confirmed = self.pendingState == confirmationState(player,row) end
     self:resetFeedback()
     local ok, message, result = pcall(A.execute, player, row, confirmed)
     if not ok then
@@ -221,10 +238,7 @@ function Panel:activate(b)
         return closePanel()
     elseif result == "confirm" then
         self.pending = row
-        if row.trait then
-            local _, current = A.resolve(player,row)
-            self.pendingState = current
-        end
+        self.pendingState = confirmationState(player,row)
     end
     self.message = message
     self.untilTime = now + 4500
@@ -410,7 +424,9 @@ local function onKeyPressed(key)
 end
 
 Events.OnKeyPressed.Add(onKeyPressed)
-Events.OnPlayerDeath.Add(closePanel)
+Events.OnPlayerDeath.Add(function(player)
+    if panel and panel.owner == player then closePanel() end
+end)
 Events.OnMainMenuEnter.Add(function()
     closePanel()
     selected, lastX, lastY = 1, nil, nil

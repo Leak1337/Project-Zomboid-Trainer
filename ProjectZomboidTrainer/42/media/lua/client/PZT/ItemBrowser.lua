@@ -173,7 +173,7 @@ end
 
 function Browser:selectedEntry()
     local item = self.list.items[self.list.selected]
-    if not item or item.item ~= self.selected or self.search:getText() ~= self.query
+    if window ~= self or not item or item.item ~= self.selected or self.search:getText() ~= self.query
         or self.category.selected ~= self.cat or self.module.selected ~= self.mod
         or not Items.allowed(self.owner) then return nil end
     return item.item
@@ -191,7 +191,7 @@ end
 function Browser:give()
     local entry = self:selectedEntry()
     local n = Items.quantity(self.amount:getText())
-    if not entry or not n then return end
+    if not entry or not n or n ~= self.lastQuantity then return self:invalidate() end
     local now = getTimestampMs()
     if self.lastAdd and now-self.lastAdd < 350 then return end
     if n > 10 and (not self.pending or self.pending.entry ~= entry or self.pending.n ~= n
@@ -423,5 +423,7 @@ end
 local function closeBrowser()
     if window then window:close() end
 end
-Events.OnPlayerDeath.Add(closeBrowser)
+Events.OnPlayerDeath.Add(function(player)
+    if window and window.owner == player then closeBrowser() end
+end)
 Events.OnMainMenuEnter.Add(closeBrowser)

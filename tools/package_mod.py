@@ -10,6 +10,25 @@ MOD = ROOT / "ProjectZomboidTrainer"
 CLIENT = MOD / "42/media/lua/client"
 
 
+def client_files():
+    modules = {path.relative_to(CLIENT).as_posix()[:-4]: path for path in CLIENT.rglob("*.lua")}
+    pending = ["PZTPanel"]
+    included = set()
+    while pending:
+        name = pending.pop()
+        if name in included:
+            continue
+        if name not in modules:
+            raise ValueError(f"Missing trainer module: {name}")
+        included.add(name)
+        source = modules[name].read_text(encoding="utf-8")
+        pending.extend(re.findall(r"""(?m)^\s*require\s*\(?\s*["'](PZT/[^"']+)["']""", source))
+    unexpected = sorted(set(modules) - included)
+    if unexpected:
+        raise ValueError(f"Unreferenced client modules: {unexpected}")
+    return sorted(modules.values())
+
+
 def build():
     info = (MOD / "42/mod.info").read_text(encoding="utf-8")
     version = re.search(r"description=Version (\d+\.\d+\.\d+)\.", info)[1]
@@ -19,7 +38,7 @@ def build():
     for filename in ("LICENSE", "NOTICE"):
         if (MOD / filename).read_bytes() != (ROOT / filename).read_bytes():
             raise ValueError(f"{filename} differs from repository copy")
-    files = [ROOT / "Start Trainer.cmd", MOD / "42/mod.info", MOD / "LICENSE", MOD / "NOTICE", *sorted(CLIENT.rglob("*.lua"))]
+    files = [ROOT / "Start Trainer.cmd", MOD / "42/mod.info", MOD / "LICENSE", MOD / "NOTICE", *client_files()]
     for path in files:
         if any(marker in path.read_bytes() for marker in (b"[PZT-TEST]", b"[PZT-LIVE]", b"[LAN-QA]", b"qa-login.txt")):
             raise ValueError(f"Unexpected test harness in {path}")

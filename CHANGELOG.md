@@ -2,6 +2,11 @@
 
 ## 1.2.0 · Unreleased
 
+- Ask again if a travel destination or the set of active powers changes during confirmation.
+- Ignore item quantities that have not yet appeared in the preview and clicks from closed windows.
+- Keep the first player's windows open when a second local character dies and reload skill and trait lists between worlds.
+- Disable weight controls outside the supported range to avoid unintended weight changes.
+- Reject missing or unreferenced trainer modules before writing a release archive.
 - Show active God Mode, Invisibility and No Clip as read-only when the server role cannot change them.
 - Ignore stale multiplayer power clicks after a state or permission change.
 

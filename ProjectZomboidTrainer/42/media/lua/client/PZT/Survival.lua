@@ -53,6 +53,9 @@ function S.resolve(player,row)
         local nutrition = player:getNutrition()
         if not nutrition then return nil,"Unavailable","Nutrition is unavailable." end
         local weight = nutrition:getWeight()
+        if not (weight >= 30 and weight <= 130) then
+            return nil,"Limit","Body weight is outside the supported range of 30 to 130 kg."
+        end
         local target = math.max(30, math.min(130, weight+row[3]))
         local hint = "Change body weight by one kilogram within 30 to 130 kg."
         if target == weight then return nil,"Limit",hint end

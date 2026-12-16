@@ -49,7 +49,10 @@ end
 
 if Events.AddXP then Events.AddXP.Add(bonus) end
 Events.OnPlayerDeath.Add(function(player) if player == owner then reset() end end)
-Events.OnMainMenuEnter.Add(reset)
+Events.OnMainMenuEnter.Add(function()
+    reset()
+    skills.rows, traits.rows, registry = {}, {}, {}
+end)
 
 local function add(tab,row)
     row.kind = "character"

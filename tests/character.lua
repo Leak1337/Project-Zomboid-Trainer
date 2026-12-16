@@ -92,6 +92,9 @@ return function(player)
         click(1)
         menu()
         assert(#PZTActions.active(player)==0)
+        assert(#PZTCatalog[12].rows == 0 and #PZTCatalog[13].rows == 0)
+        PZTCharacter.load()
+        assert(#PZTCatalog[12].rows == 11 and #PZTCatalog[13].rows == 2)
         print("Skill editor, trait exclusions, presets and XP event checks passed")
     end
 end
