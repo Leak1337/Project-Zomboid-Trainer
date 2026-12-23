@@ -1,28 +1,34 @@
-![Project Zomboid Trainer for Build 42](docs/header.svg)
+![Project Zomboid Trainer for Build 42.23](docs/header.svg)
 
 <div align="center">
 
-**v1.4.0 source build**  ·  Windows  ·  Project Zomboid 42.22–42.23  ·  GPL-3.0-only
+[![Download v1.4.0 for Windows as a ZIP](https://img.shields.io/badge/Download_v1.4.0-Windows_ZIP-7ce7c9?style=for-the-badge&labelColor=142d30)](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.0/ProjectZomboidTrainer-1.4.0.zip)
 
-[**Published v1.3.0 (Windows ZIP)**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip)  ·  [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip.sha256)  ·  [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.3.0)  ·  [Changelog](CHANGELOG.md)  ·  [License](LICENSE)
+[**Download ZIP**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.0/ProjectZomboidTrainer-1.4.0.zip) · [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.0/ProjectZomboidTrainer-1.4.0.zip.sha256) · [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.4.0) · [Changelog](CHANGELOG.md)
+
+[Quick start](#quick-start) · [Shortcuts](#keyboard-shortcuts) · [Tools](#choose-a-tool) · [Private LAN](#private-lan) · [License](#license-and-attribution)
 
 </div>
 
-Control your character, manage supplies and explore a test world from one searchable in-game panel. Pin frequently used actions, save three layouts and see which powers are running at a glance.
+> [!IMPORTANT]
+> **v1.4.0 supports [Project Zomboid Stable 42.23](https://projectzomboid.com/blog/news/2026/12/build-42-23-released/).** Tested headlessly on **42.23.0**. See **Development and verification** below for test coverage.
 
-> [!TIP]
-> Press **F6** to open the trainer or **Left Ctrl + F9** to jump straight to the single-player item spawner.
+Press <kbd>F6</kbd> to search for items, treat injuries, edit skills or return to a saved location. Pin your favorite actions and switch between three layouts.
 
-## What's new since 1.1.1
+| What you want to do | How to start |
+| --- | --- |
+| Spawn items in single-player | Press <kbd>Left Ctrl</kbd> + <kbd>F9</kbd> in a loaded world. |
+| Use God Mode or Zombies Ignore You | Launch with `Start Trainer.cmd` and open **Player** with <kbd>F6</kbd>. |
+| Play on a private server | Launch normally. The host controls which powers you can use. |
 
-- **Item spawner** · Search by name or ID, filter by module, preview carry weight and save favorites.
-- **Character editor** · Adjust skills and XP, apply presets and see trait conflicts before making changes.
-- **Multiplayer** · See host-controlled powers marked **ON (locked)**. The panel ignores clicks if the switch changed since it was drawn.
-- **Confirmations** · Review a changed destination or list of active powers before applying the action.
+## What's new in 1.4.0
+
+- **Single-player** · All 24 debug powers work without opening the admin panel. If the game rejects a change, the switch returns to its previous state.
+- **Item spawner** · Large, pre-sorted catalogs and filtered lists no longer overflow the Lua stack during sorting.
+- **Travel** · Saved destinations use the tile shown in the panel, including basement levels.
+- **Private LAN** · Server-controlled powers appear as read-only and stay out of **Disable Active Powers**.
 
 ## Quick start
-
-For **42.23.0**, build the current source with `python tools/package_mod.py` and use `dist/ProjectZomboidTrainer-1.4.0.zip`. The published 1.3.0 download predates the new cheat flags.
 
 1. Close the game and extract the trainer ZIP. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
 2. For single-player powers, place `Start Trainer.cmd` beside `ProjectZomboid64.exe` and launch it, or add `-debug` to your launch options. This enables the game's debug tools for that session.

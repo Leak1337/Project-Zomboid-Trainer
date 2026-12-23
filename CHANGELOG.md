@@ -1,10 +1,9 @@
 # Changelog
 
-## 1.4.0 · Unreleased
+## 1.4.0 · 2026-12-23
 
 - Round saved locations down to the displayed tile before teleporting, including basement levels.
 - Check normal solo protection, recovery for all 17 body parts, inventory batches, skills and travel with native game objects.
-
 - Verified Build 42.23.0 zombie damage processing and two simultaneous headless clients with file validation enabled. The test driver handles the earlier validation step outside the shipped mod.
 - Use the character bindings for all 24 solo debug powers when the admin panel is unavailable. Keep multiplayer actions behind the original game callbacks and role checks.
 - Restore the menu indicator after a rejected or failed power change.

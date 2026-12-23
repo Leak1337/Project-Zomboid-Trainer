@@ -34,7 +34,7 @@
       <use href="#pine" transform="translate(949 127) scale(.93)"/>
     </g>
     <g font-family="DejaVu Sans, sans-serif">
-      <text x="50" y="61" fill="#7ce7c9" font-size="15" font-weight="bold" letter-spacing="4">LEAK1337  /  BUILD 42</text>
+      <text x="50" y="61" fill="#7ce7c9" font-size="15" font-weight="bold" letter-spacing="4">LEAK1337  /  BUILD 42.23</text>
       <text x="47" y="126" font-size="50" font-weight="bold" letter-spacing="-2" fill="#f3faf6">Project Zomboid Trainer</text>
       <text x="51" y="171" font-size="19" fill="#b9d7d4">Single-player  ·  Private LAN  ·  Lua</text>
     </g>
