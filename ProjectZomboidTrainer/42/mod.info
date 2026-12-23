@@ -1,4 +1,4 @@
 name=Project Zomboid Trainer
 id=ProjectZomboidTrainer
-description=Version 1.4.0. Press F6 for the trainer or Left Ctrl + F9 for the single-player item spawner. Multiplayer powers require server permissions.
-versionMin=42.22
+description=Version 1.4.1. Press F6 for the trainer or Left Ctrl + F9 for the single-player item spawner. Multiplayer powers require server permissions.
+versionMin=42.23

@@ -2,20 +2,48 @@
 -- belong to the current character only and never modify saved preferences.
 PZTProtection = {}
 local P = PZTProtection
-local healing, ignored
+local healing, ignored, priorGuard
 
 local function eligible(player)
     return player and not isMultiplayer() and not isClient() and not getDebug()
         and player == getSpecificPlayer(0) and not player:isDead()
 end
 
+local function stopHealing()
+    if healing and priorGuard ~= nil then
+        local ok,err = pcall(function() healing:setAvoidDamage(priorGuard) end)
+        if not ok then PZTActions.report("RestoreGuard",err) end
+    end
+    healing,priorGuard = nil,nil
+end
+
 local function heal(player)
+    if player.clearFallDamage then player:clearFallDamage() end
+    if player.isOnFire and player:isOnFire() and player.StopBurning then player:StopBurning() end
+    if player.isDeathDragDown and player:isDeathDragDown() then player:setDeathDragDown(false) end
+    if player.avoidDamage and player.setAvoidDamage then
+        if priorGuard == nil then priorGuard = player:avoidDamage() end
+        player:setAvoidDamage(true)
+    end
     local body = player:getBodyDamage()
     if body:getHealth() < 100 or body:HasInjury() then body:RestoreToFullHealth() end
 end
 
+-- Weapon damage events can fire several times between player updates.
+if Events.OnPlayerGetDamage then
+    Events.OnPlayerGetDamage.Add(function(player)
+        if healing and player==healing and eligible(player) then
+            local ok,err=pcall(heal,player)
+            if not ok then stopHealing() PZTActions.report("HitGuard",err) end
+        end
+    end)
+end
+
 local function dropTarget(zombie)
-    if zombie:getTarget() == ignored then zombie:setTarget(nil) end
+    if zombie:getTarget() == ignored then
+        zombie:setTarget(nil)
+        if zombie.setTargetSeenTime then zombie:setTargetSeenTime(0) end
+    end
 end
 
 local function updateZombie(zombie)
@@ -35,7 +63,7 @@ function P.setIgnored(player)
 end
 
 local function clear()
-    healing = nil
+    stopHealing()
     P.setIgnored(nil)
 end
 
@@ -44,10 +72,10 @@ Events.OnPlayerUpdate.Add(function(player)
     if player ~= getSpecificPlayer(0) then return end
     if not eligible(player) then return clear() end
     if ignored and ignored ~= player then P.setIgnored(nil) end
-    if healing ~= player then healing = nil return end
+    if healing ~= player then stopHealing() return end
     local ok,err = pcall(heal,player)
     if not ok then
-        healing = nil
+        stopHealing()
         PZTActions.report("RapidHeal",err)
     end
 end)
@@ -58,12 +86,16 @@ end)
 
 local options = {
     GodMod = {
-        label = "Rapid Heal",
-        tooltip = "Restores injuries on player updates. Cannot prevent instant death. Use -debug for God Mode.",
+        label = "Hit Guard + Heal",
+        tooltip = "Block supported hits and restore injuries each update. Fatal damage can still kill you.",
         getValue = function(ctx) return healing == ctx.player end,
         setValue = function(ctx,on)
-            if on then heal(ctx.player) end
-            healing = on and ctx.player or nil
+            stopHealing()
+            if on and eligible(ctx.player) then
+                healing = ctx.player
+                local ok,err = pcall(heal,healing)
+                if not ok then stopHealing() error(err) end
+            end
         end,
     },
     ZombiesDontAttack = {

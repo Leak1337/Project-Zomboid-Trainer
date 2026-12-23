@@ -116,7 +116,7 @@ function Panel:filter(refresh)
         for _, row in ipairs(category.rows) do
             local match = query ~= "" and string.find(row.search, query, 1, true)
             if query ~= "" and not match and row.kind == "power" then
-                local solo = PZTProtection.option(self.owner,row[1])
+                local solo = PZTProtection.option(self.owner,row[1]) or PZTSolo.option(self.owner,row[1])
                 match = solo and string.find(string.lower(solo.label),query,1,true)
             end
             if match or (query == "" and (selected == i or
@@ -367,14 +367,14 @@ function Panel:prerender()
     local mode = isMultiplayer() and "Multiplayer   /   Server permissions apply" or "Single-player"
     if not isMultiplayer() then
         mode = getDebug() and "Single-player   /   Debug powers ready"
-            or "Solo protection available. Start Trainer unlocks debug powers."
+            or "Single-player   /   Normal mode"
     end
     if selected > 0 and PZTCatalog[selected].kind == "travel" and self.query == "" and not isMultiplayer() then
         mode = "Position   " .. math.floor(self.owner:getX()) .. ", " ..
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.4.0",self.width-gap-measure("v1.4.0"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.4.1",self.width-gap-measure("v1.4.1"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 openPanel = function(player)

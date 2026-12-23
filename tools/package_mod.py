@@ -1,4 +1,4 @@
-"""Build a reproducible installation archive with the optional Windows launcher."""
+"""Build a reproducible installation archive containing only the mod folder."""
 
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -38,7 +38,7 @@ def build():
     for filename in ("LICENSE", "NOTICE"):
         if (MOD / filename).read_bytes() != (ROOT / filename).read_bytes():
             raise ValueError(f"{filename} differs from repository copy")
-    files = [ROOT / "Start Trainer.cmd", MOD / "42/mod.info", MOD / "LICENSE", MOD / "NOTICE", *client_files()]
+    files = [MOD / "42/mod.info", MOD / "LICENSE", MOD / "NOTICE", *client_files()]
     for path in files:
         if any(marker in path.read_bytes() for marker in (b"[PZT-TEST]", b"[PZT-LIVE]", b"[LAN-QA]", b"qa-login.txt")):
             raise ValueError(f"Unexpected test harness in {path}")

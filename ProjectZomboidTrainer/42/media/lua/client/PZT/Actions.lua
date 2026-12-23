@@ -3,6 +3,7 @@ require "PZT/Settings"
 require "PZT/Survival"
 require "PZT/Health"
 require "PZT/Protection"
+require "PZT/Solo"
 require "PZT/Character"
 require "PZT/ItemBrowser"
 require "PZT/Recipes"
@@ -94,6 +95,7 @@ local function localFlag(player, flag)
 end
 
 local function powerState(player,row,option)
+    if option.solo then return option.getValue({player=player}) == true end
     local method = playerFlags[row[1]]
     if method and player[method] then return player[method](player) == true end
     return option.getValue({player=player}) == true
@@ -111,6 +113,7 @@ local function writePower(player,row,option,requested)
     local ok,err = pcall(option.setValue,context,requested)
     local actual = powerState(player,row,option)
     if not ok or actual ~= requested then
+        if option.solo then A.report(row[1],err or 'Local effect unavailable') return false end
         -- Vanilla callbacks may set the menu flag before calling the player setter.
         local menu = menuFlags[row[1]] and _G[menuFlags[row[1]]]
         if menu then
@@ -164,9 +167,9 @@ local function power(player, row)
     local option = list and list[row[1]]
     if not isMultiplayer() then
         if not getDebug() then
-            local solo = PZTProtection.option(player,row[1])
+            local solo = PZTProtection.option(player,row[1]) or PZTSolo.option(player,row[1])
             if solo then return solo, powerState(player,row,solo) and "ON" or "OFF", solo.tooltip end
-            return nil, "Debug only", "Restart with Start Trainer or use -debug for single-player powers."
+            return nil, "Not supported", "This power is unavailable in normal single-player on this build."
         end
         local direct = soloPowers[row[1]]
         local menu = menuFlags[row[1]]
@@ -332,7 +335,7 @@ function A.execute(player, row, confirmed)
         local requested = state ~= "ON"
         local label = option.label or row[2]
         if requested and option.label and row[1] == "GodMod" and not confirmed then
-            return "Click again to heal all current injuries and enable Rapid Heal.", "confirm"
+            return "Click again to heal all current injuries and enable Hit Guard + Heal.", "confirm"
         end
         if not writePower(player,row,option,requested) then
             return label .. " was not changed by the game."

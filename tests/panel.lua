@@ -545,16 +545,38 @@ multiplayer, debugMode = false, false
 for i=1,4 do
   for _,row in ipairs(PZTCatalog[i].rows) do
     local option, state = PZTActions.resolve(player, row)
-    if row[1] == "GodMod" or row[1] == "ZombiesDontAttack" then
+    if PZTProtection.option(player,row[1]) or PZTSolo.option(player,row[1]) then
         assert(option and state == "OFF")
     else
-        assert(not option and state == "Debug only")
-        assert(PZTActions.execute(player, row) == "Debug only")
+        assert(not option and state == "Not supported")
+        assert(PZTActions.execute(player, row) == "Not supported")
     end
   end
 end
 draw()
-assert(visible.rows[1].label == "Rapid Heal" and visible.rows[3].label == "Clear Zombie Targets")
+assert(visible.rows[1].label == "Hit Guard + Heal" and visible.rows[3].label == "Clear Zombie Targets")
+-- Check that temporary values are released as a group, including on Kahlua
+-- builds where the Lua next() global is unavailable.
+do
+    local oldNext=next
+    local oldMenu=ISBuildMenu
+    ISBuildMenu={cheat=false}
+    player.weight=17
+    function player:getMaxWeight() return self.weight end
+    function player:setMaxWeight(value) self.weight=value end
+    local carry=PZTCatalog[1].rows[5]
+    local build=PZTCatalog[3].rows[1]
+    PZTActions.execute(player,carry)
+    PZTActions.execute(player,build)
+    assert(player.weight==1000 and ISBuildMenu.cheat)
+    next=nil
+    local message=PZTActions.execute(player,PZTCatalog[9].rows[1],true)
+    next=oldNext
+    assert(message=="Disabled 2 of 2 powers.",message)
+    assert(player.weight==17 and not ISBuildMenu.cheat)
+    player.getMaxWeight,player.setMaxWeight=nil,nil
+    ISBuildMenu=oldMenu
+end
 body.parts.Head.health = 75
 click(1)
 assert(body:getHealth() == 75)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 · 2026-12-23
+
+- Ship a single ProjectZomboidTrainer folder for Windows Build 42.23.0.
+- Add local Lua controls for normal single-player sessions.
+- Restore temporary effects on death, exit or Disable Active Powers. Keep multiplayer permission checks.
+
 ## 1.4.0 · 2026-12-23
 
 - Round saved locations down to the displayed tile before teleporting, including basement levels.

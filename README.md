@@ -2,59 +2,35 @@
 
 <div align="center">
 
-[![Download v1.4.0 for Windows as a ZIP](https://img.shields.io/badge/Download_v1.4.0-Windows_ZIP-7ce7c9?style=for-the-badge&labelColor=142d30)](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.0/ProjectZomboidTrainer-1.4.0.zip)
+[![Download v1.4.1 for Windows as a ZIP](https://img.shields.io/badge/Download_v1.4.1-Windows_ZIP-7ce7c9?style=for-the-badge&labelColor=142d30)](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.1/ProjectZomboidTrainer-1.4.1.zip)
 
-[**Download ZIP**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.0/ProjectZomboidTrainer-1.4.0.zip) · [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.0/ProjectZomboidTrainer-1.4.0.zip.sha256) · [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.4.0) · [Changelog](CHANGELOG.md)
+[**Download ZIP**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.1/ProjectZomboidTrainer-1.4.1.zip) · [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.1/ProjectZomboidTrainer-1.4.1.zip.sha256) · [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.4.1) · [Changelog](CHANGELOG.md)
 
 [Quick start](#quick-start) · [Shortcuts](#keyboard-shortcuts) · [Tools](#choose-a-tool) · [Private LAN](#private-lan) · [License](#license-and-attribution)
 
 </div>
 
-> [!IMPORTANT]
-> **v1.4.0 supports [Project Zomboid Stable 42.23](https://projectzomboid.com/blog/news/2026/12/build-42-23-released/).** Tested headlessly on **42.23.0**. See **Development and verification** below for test coverage.
+**Version 1.4.1 for Windows · Project Zomboid Build 42.23.0**
 
-Press <kbd>F6</kbd> to search for items, treat injuries, edit skills or return to a saved location. Pin your favorite actions and switch between three layouts.
-
-| What you want to do | How to start |
-| --- | --- |
-| Spawn items in single-player | Press <kbd>Left Ctrl</kbd> + <kbd>F9</kbd> in a loaded world. |
-| Use God Mode or Zombies Ignore You | Launch with `Start Trainer.cmd` and open **Player** with <kbd>F6</kbd>. |
-| Play on a private server | Launch normally. The host controls which powers you can use. |
-
-## What's new in 1.4.0
-
-- **Single-player** · All 24 debug powers work without opening the admin panel. If the game rejects a change, the switch returns to its previous state.
-- **Item spawner** · Large, pre-sorted catalogs and filtered lists no longer overflow the Lua stack during sorting.
-- **Travel** · Saved destinations use the tile shown in the panel, including basement levels.
-- **Private LAN** · Server-controlled powers appear as read-only and stay out of **Disable Active Powers**.
+Press **F6** in a loaded world to spawn items, edit skills and traits, treat injuries or return to a saved location. Pin frequent actions and save up to three panel layouts. Use **Left Ctrl + F9** to go straight to the item spawner.
 
 ## Quick start
 
-1. Close the game and extract the trainer ZIP. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
-2. For single-player powers, place `Start Trainer.cmd` beside `ProjectZomboid64.exe` and launch it, or add `-debug` to your launch options. This enables the game's debug tools for that session.
-3. Enable **Project Zomboid Trainer** in the game's **Mods** menu. For an existing save, also check **Load → More → Choose Mods**.
-4. Load a test world and press <kbd>F6</kbd>. Check for **Debug powers ready**, then click **OFF** beside **God Mode** to turn it on. **Pin** only adds a favorite.
+1. Close the game and back up your save. Download the release ZIP above and extract it.
+2. Open File Explorer, paste `%USERPROFILE%\Zomboid\mods` into the address bar and press Enter. Create the mods folder if needed.
+3. Copy the single **ProjectZomboidTrainer** folder there. If updating, replace the previous folder. Check that `%USERPROFILE%\Zomboid\mods\ProjectZomboidTrainer\42\mod.info` exists.
+4. Start the game normally and enable **Project Zomboid Trainer** in **Mods**. For an existing save, check **Load → More → Choose Mods**.
+5. Load your world and press **F6**. Click **OFF** to switch on an effect. **Pin** adds it to Favorites.
 
-**Starting normally in single-player?** Open **Player** for two alternatives. **Rapid Heal** restores current injuries after confirmation and checks for damage on player updates. It cannot prevent instant death. **Clear Zombie Targets** drops your character from a zombie's target on zombie updates. Zombies can still notice you and attacks in progress may land. Both effects stop on death or return to the menu.
+No installer, debug mode, extra Java component or game folder edits are required. If you used the old launcher, start the game directly and remove any old `-debug` launch option.
 
-**Debug only** means that switch needs a full restart with `-debug`. Debug sessions show **God Mode** and **Zombies Ignore You** in place of the two alternatives. The item spawner works in either mode. Multiplayer still requires server permissions.
+## What works in normal single-player
 
-<details>
-<summary><strong>Check your folder layout or update an existing copy</strong></summary>
+**Hit Guard + Heal** blocks supported hits and restores injuries on player updates. Confirm a second time to heal current wounds. **It cannot prevent instant death.** Clear Zombie Targets makes zombies drop you as a target on update. They can notice you again and attacks already in progress may land.
 
-```text
-Zomboid/mods/ProjectZomboidTrainer/
-├── 42/
-│   ├── mod.info
-│   └── media/lua/client/
-├── common/
-├── LICENSE
-└── NOTICE
-```
+The four power tabs offer 20 local controls on the tested build. Their labels describe their actual effects. The game still enforces some limits. High Carry Capacity raises character capacity to 1,000 while container limits remain. Refill Equipped Gun needs a compatible firearm and a magazine where applicable. Reduced Collision does not guarantee passage through every obstacle. Fade Out hides the character model and does not guarantee stealth.
 
-Avoid an extra nested folder. If installing from a source archive, use the inner mod directory. When updating, keep a backup of local edits and replace the old mod folder while the game is closed. The SHA-256 file beside each release ZIP lets you verify the download.
-
-</details>
+All Recipes, Animal Details, See All and Hear All remain visible as **Not supported** in normal single-player. The Recipe Browser remains available. See the table below for other tools.
 
 ## Keyboard shortcuts
 
@@ -74,10 +50,10 @@ Open **Editors → Recipe Browser** to search the game's recipe overview by name
 
 | Tab | What you can do | Availability |
 | --- | --- | --- |
-| **Player** | Toggle God Mode, invisibility, zombie protection, unlimited endurance, unlimited carry weight and health tools. | Solo · Server role |
-| **Actions** | Toggle no clip, fast movement, instant actions, recipes, vehicle mechanics and unlimited ammo. | Solo · Server role |
-| **World** | Enable building, furniture, farming, fishing and animal tools. | Solo · Server role |
-| **Tools** | Adjust daylight, vision and hearing or enable the brush and loot tools. | Solo · Server role |
+| **Player** | Hit Guard + Heal, Fade Out, Clear Zombie Targets, Unlimited Endurance, High Carry Capacity and Health Tools. | Solo |
+| **Actions** | Reduced Collision, Arrow Step, Fast Timed Actions, Mechanics Tools and Refill Equipped Gun. | Solo |
+| **World** | Building, furniture, farming, fast fishing and animal tools. | Solo |
+| **Tools** | Daylight, Brush Tool Menu, Loot Inspector and Loot Log. | Solo |
 | **Needs** | Reset six needs once, individually or together. | Solo |
 | **Survival** | Maintain character values, change movement speed and adjust body weight. | Solo |
 | **Health** | Heal the whole character or one body part, treat specific conditions and enable Auto Heal. | Solo |
@@ -138,7 +114,7 @@ Pages 2–4 list all 17 body parts. The percentage is the part's current health.
 
 - **Page 1** · Keep hunger, thirst, fatigue, panic, unhappiness, boredom and stress at their defaults. The trainer checks these values every quarter second while the player updates.
 - **Page 2** · Maintain normal temperature, cycle the movement modifier through **1.25× → 1.5× → 2× → original**, or change weight in **1 kg** steps within the game's 30–130 kg range.
-- **Player** · Unlimited Endurance and Unlimited Carry Weight use the game's existing switches. The movement modifier is separate from Fast Movement. Terrain and other game systems can still affect actual speed.
+- **Player** · Unlimited Endurance and High Carry Capacity apply during player updates. The movement modifier is separate from Arrow Step. Terrain and other game systems can still affect actual speed.
 
 ### What gets saved?
 
@@ -154,7 +130,7 @@ Profiles store the panel key, size, opacity and pins. Loading or resetting a lay
 
 Install the same version on the host and clients. Add `ProjectZomboidTrainer` to the server's Mods list and restart the server. Grant each player only the capabilities they need. For example, `ToggleGodModHimself` permits personal God Mode.
 
-On Builds 42.22.2 and 42.23.0, **Zombies Ignore You** needs both `ManipulateZombie` for the admin menu and `UseZombieDontAttackCheat` for the character. If either permission is missing, the trainer shows **Locked**. If a power changes between drawing the switch and clicking it, the trainer skips the click. Check the refreshed switch before trying again. Start multiplayer normally. The single-player debug launcher does not grant server permissions.
+On Builds 42.22.2 and 42.23.0, **Zombies Ignore You** needs both `ManipulateZombie` for the admin menu and `UseZombieDontAttackCheat` for the character. If either permission is missing, the trainer shows **Locked**. If a power changes between drawing the switch and clicking it, the trainer skips the click. Check the refreshed switch before trying again. Local Lua effects are disabled in multiplayer. Only server-authorized powers are available.
 
 The trainer targets the first local player. It checks the current role again when an action is clicked. The same permissions apply in search, Favorites and Active.
 
@@ -188,23 +164,9 @@ python tools/package_mod.py
 
 The optional installation path checks 24 power definitions against the local game. The headless tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions.
 
-Build 42.23.0 checks run the installed admin menu callbacks in Kahlua with simulated players and seven roles exported from a fresh local server.
+Version 1.4.1 was tested in a separate Windows 42.23.0 sandbox world with debug mode off. The test exercised the local switches, item spawning, skill and trait edits, healing, movement speed and saving a travel location. The damage test used the game’s zombie damage routine and player updates. The test character survived 50 attacks with Hit Guard + Heal enabled. With protection off the first attack caused damage. Directly setting health to zero killed the character even with protection enabled.
 
-A separate headless server fixture ran the trainer logic with a simulated solo context and real game objects. It indexed 4,895 visible items from 5,093 definitions, added three apples to a test character, applied the technician preset and exercised health and survival controls. An admin test character toggled and restored all 24 powers. Two separate player objects retained independent God Mode, Invisibility and No Clip states with simulated network calls. Sorting tests cover 6,001 ordered and reverse-ordered values plus a 5,003-item catalog.
-
-On 42.23.0, an isolated admin character took 250 direct hits from the game's zombie damage routine with God Mode enabled. Each health update cleared the injuries and restored health to 100. With God Mode off, the first hit left an injury and health fell to 99.1. This test exercises damage processing without running a graphical client or zombie pursuit AI.
-
-Two built-in headless clients joined a local 42.23.0 server with checksum validation enabled. The test driver requested the game's file check during loading, before player registration. Both clients tracked each other's movement and received four `ExtraInfo` notifications. All 80 server samples matched the expected God Mode states. The simulator sent an early movement update before each player had an ID. The server ignored those updates. This loopback test does not verify the trainer UI or traffic between physical machines.
-
-### Earlier tests on 42.22.2
-
-Automated single-player scenarios on Build 42.22.2 exercised the trainer at character creation. All 24 debug powers switched on and off. The item browser indexed 4,894 entries and added three apples to the inventory. The recipe browser loaded 965 entries. Counts vary with game version and enabled mods.
-
-In a running single-player world, a zombie entered its attack state 17 times over 950 ticks. With God Mode active and zombie protection and invisibility off, health stayed at 100. The character took damage 28 ticks after God Mode was switched off. Separate normal-mode checks restored a damaged hand and cleared a zombie's target.
-
-The local server accepted connections for an admin and a regular user. The headless tests simulate player and network calls using the game's Lua callbacks. To check a role export, pass a second argument to `tests/panel.lua` with the path to a text file containing one role name and its space-separated capability names per line, including `user` and `admin`.
-
-A separate loopback test connected two built-in headless clients to a local 42.22.2 server. Both tracked each other's movement and received an `ExtraInfo` packet for each of four server-issued God Mode changes. The server applied each change to the intended player. These clients do not run the trainer UI. Packet receipt alone cannot confirm the displayed state, trainer-initiated changes or behavior across separate LAN machines.
+The Lua tests exercise simulated panel input, item filtering, body parts, settings, travel and role checks. Supply an optional second argument to the panel test for a local roles file. The tests do not establish that every context menu works in every situation or verify live LAN gameplay.
 
 </details>
 
