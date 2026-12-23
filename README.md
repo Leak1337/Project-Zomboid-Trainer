@@ -182,7 +182,11 @@ python tools/package_mod.py
 
 The optional installation path checks 24 power definitions against the local game. The headless tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions.
 
-Build 42.23.0 checks run the installed admin menu callbacks in Kahlua with simulated players and seven roles exported from a fresh local server. The sorting tests cover 6,001 ordered and reverse-ordered values plus a 5,003-item catalog. On 42.23.0 the built-in headless clients disconnected with `invalid-checksum` both with and without this mod. Two-player synchronization remains unverified on this build. The gameplay and loopback results below apply to 42.22.2.
+Build 42.23.0 checks run the installed admin menu callbacks in Kahlua with simulated players and seven roles exported from a fresh local server.
+
+A separate headless server fixture ran the trainer logic with a simulated solo context and real game objects. It indexed 4,895 visible items from 5,093 definitions, added three apples to a test character, applied the technician preset and exercised health and survival controls. An admin test character toggled and restored all 24 powers. Two separate player objects retained independent God Mode, Invisibility and No Clip states with simulated network calls. Sorting tests cover 6,001 ordered and reverse-ordered values plus a 5,003-item catalog.
+
+On 42.23.0 the built-in headless clients disconnected with `invalid-checksum` both with and without this mod. Two-player synchronization remains unverified on this build. The gameplay and loopback results below apply to 42.22.2.
 
 Automated single-player scenarios on Build 42.22.2 exercised the trainer at character creation. All 24 debug powers switched on and off. The item browser indexed 4,894 entries and added three apples to the inventory. The recipe browser loaded 965 entries. Counts vary with game version and enabled mods.
 

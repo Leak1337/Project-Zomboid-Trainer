@@ -1,6 +1,6 @@
 -- Run after loading the installed game's admin menu definitions in panel.lua.
 -- The fixture contains one role and its space-separated capabilities per line.
-return function(path,player,sends)
+return function(path,player,sends,setSoloDebug)
     local roles = {}
     for line in io.lines(path) do
         local name,rest = line:match("^(%S+)%s*(.*)$")
@@ -31,6 +31,34 @@ return function(path,player,sends)
         local getter = key:sub(1,3)=="Can" and key~="CanUseBrushTool" and "c"..key:sub(2) or "is"..key
         player[getter] = function() return flags[key] == true or host[key] == true end
     end
+    local adminPanel,before = ISAdminPowerUI,sends()
+    ISAdminPowerUI = nil
+    setSoloDebug(true)
+    for i=1,4 do
+        for _,row in ipairs(PZTCatalog[i].rows) do
+            local id = row[1]
+            assert(select(2,PZTActions.resolve(player,row))=="OFF",id)
+            PZTActions.execute(player,row)
+            assert(select(2,PZTActions.resolve(player,row))=="ON",id)
+        end
+    end
+    assert(#PZTActions.active(player)==24 and ISBuildMenu.cheat and ISLootLog.cheat)
+    PZTActions.execute(player,PZTCatalog[9].rows[1],true)
+    assert(#PZTActions.active(player)==0 and not ISBuildMenu.cheat and not ISLootLog.cheat)
+    setSoloDebug(false)
+    grants = roles.admin
+    assert(not PZTActions.resolve(player,PZTCatalog[3].rows[1]) and sends()==before)
+    ISAdminPowerUI = adminPanel
+    print("Solo debug bindings passed for all 24 powers without the admin panel")
+    local setter = player.setBuildCheat
+    local build = PZTCatalog[3].rows[1]
+    for _,reject in ipairs({function() end,function() error("Rejected build change") end}) do
+        player.setBuildCheat = reject
+        local message = PZTActions.execute(player,build)
+        assert(message:find("not changed",1,true))
+        assert(not ISBuildMenu.cheat and not player:isBuildCheat() and sends()==before)
+    end
+    player.setBuildCheat = setter
     -- A host-only flag must not be copied into the local cheat set.
     for _,caps in ipairs({roles.user,roles.admin}) do
         grants = caps

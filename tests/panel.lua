@@ -674,6 +674,8 @@ if arg and arg[1] then
     print(count .. " power definitions verified against game files")
     if arg[2] then
         multiplayer,player.dead = true,false
-        dofile("tests/roles.lua")(arg[2],player,function() return updates end)
+        dofile("tests/roles.lua")(arg[2],player,function() return updates end,function(solo)
+            multiplayer,debugMode = not solo,solo
+        end)
     end
 end

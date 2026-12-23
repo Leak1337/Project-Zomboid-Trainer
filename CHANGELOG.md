@@ -2,6 +2,9 @@
 
 ## 1.3.0 · Local compatibility update
 
+- Use the character bindings for all 24 solo debug powers when the admin panel is unavailable. Keep multiplayer actions behind the original game callbacks and role checks.
+- Restore the menu indicator after a rejected or failed power change.
+
 - Replace recursive sorting with iterative merging to prevent Kahlua stack overflows in ordered item catalogs, filters and character lists.
 - Include both animation scan directories under each mod root to avoid startup errors on Build 42.23.0.
 - Read local God Mode, Invisibility and No Clip switches using Build 42.23.0 cheat flags. Keep the 42.22 getter fallback.

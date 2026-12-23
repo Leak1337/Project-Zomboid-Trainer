@@ -99,20 +99,31 @@ local function powerState(player,row,option)
     return option.getValue({player=player}) == true
 end
 
+-- Solo debug bindings. Prefer the game's callbacks for powers with menu flags.
+local menuFlags = {
+    FastMove="ISFastTeleportMove", BuildCheat="ISBuildMenu", FarmingCheat="ISFarmingMenu",
+    HealthCheat="ISHealthPanel", MechanicsCheat="ISVehicleMechanics", MoveableCheat="ISMoveableDefinitions",
+    BrushTool="BrushToolManager", LootZed="ISLootZed", LootLog="ISLootLog", AnimalCheat="AnimalContextMenu",
+}
+
 local function writePower(player,row,option,requested)
     local context = {player=player}
-    option.setValue(context,requested)
+    local ok,err = pcall(option.setValue,context,requested)
     local actual = powerState(player,row,option)
-    if actual ~= requested then
-        if playerFlags[row[1]] and option.getValue(context) ~= actual then option.setValue(context,actual) end
-        A.report("execute/" .. row[1], "The game rejected the requested state.")
+    if not ok or actual ~= requested then
+        -- Vanilla callbacks may set the menu flag before calling the player setter.
+        local menu = menuFlags[row[1]] and _G[menuFlags[row[1]]]
+        if menu then
+            menu.cheat = actual
+        elseif ok and playerFlags[row[1]] and option.getValue(context) ~= actual then
+            option.setValue(context,actual)
+        end
+        A.report("execute/" .. row[1],ok and "The game rejected the requested state." or err)
         return false
     end
     return true
 end
 
--- These powers have no menu-side work. Bind them directly in solo games,
--- even when the vanilla admin panel has not been loaded.
 local soloPowers = {}
 local function bindPower(id, getter, setter)
     soloPowers[id] = {
@@ -122,8 +133,16 @@ local function bindPower(id, getter, setter)
             if value ~= nil then return value end
             return ctx.player[getter](ctx.player)
         end,
-        setValue = function(ctx,value) ctx.player[setter](ctx.player,value) end,
+        setValue = function(ctx,value)
+            ctx.player[setter](ctx.player,value)
+            local menu = menuFlags[id] and _G[menuFlags[id]]
+            if menu then menu.cheat = ctx.player[getter](ctx.player) == true end
+        end,
     }
+end
+for id,getter in pairs(playerFlags) do
+    local suffix = getter:sub(1,2) == "is" and getter:sub(3) or ("C" .. getter:sub(2))
+    bindPower(id,getter,"set" .. suffix)
 end
 bindPower("GodMod","isGodMod","setGodMod")
 bindPower("ZombiesDontAttack","isZombiesDontAttack","setZombiesDontAttack")
@@ -150,7 +169,10 @@ local function power(player, row)
             return nil, "Debug only", "Restart with Start Trainer or use -debug for single-player powers."
         end
         local direct = soloPowers[row[1]]
-        if direct and player[direct.getter] and player[direct.setter] then
+        local menu = menuFlags[row[1]]
+        local useMenu = menu and _G[menu] and option and type(option.getValue) == "function"
+            and type(option.setValue) == "function"
+        if direct and not useMenu and player[direct.getter] and player[direct.setter] then
             return direct, powerState(player,row,direct) and "ON" or "OFF", option and option.tooltip
         end
     end
