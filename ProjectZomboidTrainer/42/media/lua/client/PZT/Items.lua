@@ -1,3 +1,4 @@
+require "PZT/Sort"
 -- Build a session index from script definitions. Create inventory objects only on Add.
 PZTItems = {}
 local Items = PZTItems
@@ -68,7 +69,7 @@ function Items.advance(index)
         end
     end
     if index.cursor == index.total then
-        table.sort(index.all,less)
+        PZTSort(index.all,less)
         index.ready = true
         index.scripts = nil
     end

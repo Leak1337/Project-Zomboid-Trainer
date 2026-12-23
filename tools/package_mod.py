@@ -44,13 +44,18 @@ def build():
             raise ValueError(f"Unexpected test harness in {path}")
     archive = ROOT / "dist" / f"{MOD.name}-{version}.zip"
     archive.parent.mkdir(exist_ok=True)
+    # Build 42.23 scans both roots even for mods without custom animations.
+    folders = ["common/"] + [
+        f"{root}/media/{kind}/" for root in ("common", "42") for kind in ("AnimSets", "actiongroups")
+    ]
     with ZipFile(archive, "w") as out:
-        out.writestr(ZipInfo(f"{MOD.name}/common/"), b"")
+        for folder in folders:
+            out.writestr(ZipInfo(f"{MOD.name}/{folder}"), b"")
         for path in files:
             name = path.relative_to(ROOT).as_posix()
             out.writestr(ZipInfo(name), path.read_bytes().replace(b"\r\n", b"\n"), ZIP_DEFLATED)
     with ZipFile(archive) as check:
-        if check.testzip() or len(check.namelist()) != len(files) + 1:
+        if check.testzip() or len(check.namelist()) != len(files) + len(folders):
             raise ValueError("Archive verification failed")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     archive.with_suffix(".zip.sha256").write_text(f"{digest}  {archive.name}\n", encoding="ascii")

@@ -374,7 +374,7 @@ function Panel:prerender()
             math.floor(self.owner:getY()) .. ", " .. math.floor(self.owner:getZ())
     end
     self:drawText(self.message or mode,gap,self.height-stride+5,0.56,0.87,0.79,1,font)
-    self:drawText("v1.3.1",self.width-gap-measure("v1.3.1"),self.height-stride+5,0.66,0.74,0.79,1,font)
+    self:drawText("v1.3.0",self.width-gap-measure("v1.3.0"),self.height-stride+5,0.66,0.74,0.79,1,font)
 end
 
 openPanel = function(player)

@@ -1,3 +1,4 @@
+require "PZT/Sort"
 require "PZT/Catalog"
 
 PZTCharacter = {}
@@ -70,7 +71,7 @@ local function collectSkills()
             table.insert(entries,{"Skill_" .. perk:getId(),perk:getName(),skill=perk})
         end
     end
-    table.sort(entries,byLabel)
+    PZTSort(entries,byLabel)
     for _, row in ipairs(entries) do
         registry[row.skill:getId()] = row.skill
         add(skills,row)
@@ -84,7 +85,7 @@ local function collectTraits()
         local def = list:get(i)
         table.insert(entries,{"Trait_" .. tostring(def:getType()),def:getLabel(),trait=def})
     end
-    table.sort(entries,byLabel)
+    PZTSort(entries,byLabel)
     for _,row in ipairs(entries) do add(traits,row) end
 end
 

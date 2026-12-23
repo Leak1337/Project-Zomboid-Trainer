@@ -1,7 +1,9 @@
 # Changelog
 
-## 1.3.1 · Unreleased
+## 1.3.0 · Local compatibility update
 
+- Replace recursive sorting with iterative merging to prevent Kahlua stack overflows in ordered item catalogs, filters and character lists.
+- Include both animation scan directories under each mod root to avoid startup errors on Build 42.23.0.
 - Read local God Mode, Invisibility and No Clip switches using Build 42.23.0 cheat flags. Keep the 42.22 getter fallback.
 - Show server-only effects as read-only and exclude them from Disable Active Powers. Report multiplayer changes as sent requests.
 

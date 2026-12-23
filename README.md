@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**v1.3.1 source build**  ·  Windows  ·  Project Zomboid 42.22–42.23  ·  GPL-3.0-only
+**v1.3.0 source build**  ·  Windows  ·  Project Zomboid 42.22–42.23  ·  GPL-3.0-only
 
 [**Download v1.3.0 for Windows (ZIP)**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip)  ·  [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip.sha256)  ·  [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.3.0)  ·  [Changelog](CHANGELOG.md)  ·  [License](LICENSE)
 
@@ -22,7 +22,7 @@ Control your character, manage supplies and explore a test world from one search
 
 ## Quick start
 
-For **42.23.0**, build the current source with `python tools/package_mod.py` and use `dist/ProjectZomboidTrainer-1.3.1.zip`. The published 1.3.0 download predates the new cheat flags.
+For **42.23.0**, build the current source with `python tools/package_mod.py` and use `dist/ProjectZomboidTrainer-1.3.0.zip`. The published 1.3.0 download predates the new cheat flags.
 
 1. Close the game and extract the trainer ZIP. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
 2. For single-player powers, place `Start Trainer.cmd` beside `ProjectZomboid64.exe` and launch it, or add `-debug` to your launch options. This enables the game's debug tools for that session.
@@ -182,7 +182,7 @@ python tools/package_mod.py
 
 The optional installation path checks 24 power definitions against the local game. The headless tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions.
 
-Build 42.23.0 checks use the installed admin menu callbacks with simulated player objects and role grants. The gameplay and loopback results below apply to 42.22.2.
+Build 42.23.0 checks run the installed admin menu callbacks in Kahlua with simulated players and seven roles exported from a fresh local server. The sorting tests cover 6,001 ordered and reverse-ordered values plus a 5,003-item catalog. On 42.23.0 the built-in headless clients disconnected with `invalid-checksum` both with and without this mod. Two-player synchronization remains unverified on this build. The gameplay and loopback results below apply to 42.22.2.
 
 Automated single-player scenarios on Build 42.22.2 exercised the trainer at character creation. All 24 debug powers switched on and off. The item browser indexed 4,894 entries and added three apples to the inventory. The recipe browser loaded 965 entries. Counts vary with game version and enabled mods.
 

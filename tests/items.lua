@@ -66,11 +66,25 @@ return function(player)
     end
     return function(ui,draw,advance)
         assert(ui == PZTItemBrowser.current())
+        local descending = {}
+        for i=1,6001 do descending[i]=6002-i end
+        PZTSort(descending)
+        PZTSort(descending)
+        for i=1,6001 do assert(descending[i]==i) end
         draw()
         assert(not ui.ready and not ui.add.enable)
         for i=1,30 do draw() end
         assert(ui.ready and #ui.results==5003 and ui.index.errors == 1)
         assert(#ui.list.items==60 and ui.pages==84)
+        local seen = {}
+        for i,entry in ipairs(ui.results) do
+            assert(not seen[entry.id] and ui.index.byId[entry.id] == entry)
+            seen[entry.id] = true
+            local prev = ui.results[i-1]
+            if prev then
+                assert(prev.lower < entry.lower or (prev.lower == entry.lower and prev.id < entry.id))
+            end
+        end
         ui.list.selected = 60
         ui.search:onPressDown()
         draw()

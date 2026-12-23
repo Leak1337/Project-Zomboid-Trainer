@@ -1,3 +1,4 @@
+require "PZT/Sort"
 require "ISUI/ISPanel"
 require "ISUI/ISButton"
 require "ISUI/ISTextEntryBox"
@@ -59,7 +60,7 @@ end
 local function fill(comboBox,keys)
     local sorted = {}
     for key in pairs(keys) do table.insert(sorted,key) end
-    table.sort(sorted)
+    PZTSort(sorted)
     comboBox.values = {}
     for i,name in ipairs(sorted) do
         comboBox.values[i+1] = name
