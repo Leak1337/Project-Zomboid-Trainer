@@ -79,6 +79,20 @@ local playerFlags = {
     BrushTool="isCanUseBrushTool", LootZed="canUseLootZed", LootLog="canUseLootLog", AnimalCheat="isAnimalCheat",
 }
 
+-- Build 42.23 separates the local toggle from the effective player
+-- state, which may also include a flag set by the server.
+local sharedFlags = {
+    GodMod = { "GOD_MODE", "isGodMod" },
+    Invisible = { "INVISIBLE", "isInvisible" },
+    NoClip = { "NO_CLIP", "isNoClip" },
+}
+
+local function localFlag(player, flag)
+    local key = flag and CheatType and CheatType[flag[1]]
+    if key and player.isCheatSet then return player:isCheatSet(key) == true end
+    return nil
+end
+
 local function powerState(player,row,option)
     local method = playerFlags[row[1]]
     if method and player[method] then return player[method](player) == true end
@@ -103,7 +117,11 @@ local soloPowers = {}
 local function bindPower(id, getter, setter)
     soloPowers[id] = {
         getter = getter, setter = setter,
-        getValue = function(ctx) return ctx.player[getter](ctx.player) end,
+        getValue = function(ctx)
+            local value = localFlag(ctx.player,sharedFlags[id])
+            if value ~= nil then return value end
+            return ctx.player[getter](ctx.player)
+        end,
         setValue = function(ctx,value) ctx.player[setter](ctx.player,value) end,
     }
 end
@@ -141,12 +159,17 @@ local function power(player, row)
     end
     if isMultiplayer() then
         local role = player:getRole()
+        local flag = sharedFlags[row[1]]
+        local effective = flag and player[flag[2]]
+        if isClient() and role and effective and localFlag(player,flag) == false
+                and effective(player) then
+            return nil, "ON (locked)", "Active through the server. Your local switch is off."
+        end
         if not isClient() or not role or not option.capability or
                 not role:hasCapability(option.capability) then
             -- A host may set these flags even when the recipient cannot.
             -- Never expose the setter or include them in Disable Active Powers.
-            local id = row[1]
-            if isClient() and role and (id == "GodMod" or id == "Invisible" or id == "NoClip")
+            if isClient() and role and flag
                     and powerState(player,row,option) then
                 return nil, "ON (locked)", "Active on your character. Your server role cannot change it."
             end
@@ -276,7 +299,10 @@ function A.execute(player, row, confirmed)
             if not ok then A.report("disable/" .. item[1],changed)
             elseif changed then count = count+1 end
         end
-        if count > 0 and isClient() then sendPlayerExtraInfo(player) end
+        if count > 0 and isClient() then
+            sendPlayerExtraInfo(player)
+            return "Sent changes for " .. count .. " of " .. #active .. " powers to the server."
+        end
         return "Disabled " .. count .. " of " .. #active .. " powers."
     end
     if row.kind == "setting" then return PZTSettings.apply(A.preferences(player),row,confirmed) end
@@ -289,7 +315,10 @@ function A.execute(player, row, confirmed)
         if not writePower(player,row,option,requested) then
             return label .. " was not changed by the game."
         end
-        if isClient() then sendPlayerExtraInfo(player) end
+        if isClient() then
+            sendPlayerExtraInfo(player)
+            return "Sent " .. label .. " change to the server."
+        end
         return label .. (state == "ON" and " disabled." or " enabled.")
     elseif row.kind == "editor" then
         if row[1] == "Items" then return nil,"items" end

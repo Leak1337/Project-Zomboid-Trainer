@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 · Unreleased
+
+- Read local God Mode, Invisibility and No Clip switches using Build 42.23.0 cheat flags. Keep the 42.22 getter fallback.
+- Show server-only effects as read-only and exclude them from Disable Active Powers. Report multiplayer changes as sent requests.
+
 ## 1.3.0 · 2026-12-16
 
 - Ask again if a travel destination or the set of active powers changes during confirmation.

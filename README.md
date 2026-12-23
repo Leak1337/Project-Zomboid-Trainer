@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**v1.3.0**  ·  Windows  ·  Project Zomboid 42.22  ·  GPL-3.0-only
+**v1.3.1 source build**  ·  Windows  ·  Project Zomboid 42.22–42.23  ·  GPL-3.0-only
 
 [**Download v1.3.0 for Windows (ZIP)**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip)  ·  [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip.sha256)  ·  [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.3.0)  ·  [Changelog](CHANGELOG.md)  ·  [License](LICENSE)
 
@@ -22,7 +22,9 @@ Control your character, manage supplies and explore a test world from one search
 
 ## Quick start
 
-1. Close the game and extract [ProjectZomboidTrainer-1.3.0.zip](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip). Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
+For **42.23.0**, build the current source with `python tools/package_mod.py` and use `dist/ProjectZomboidTrainer-1.3.1.zip`. The published 1.3.0 download predates the new cheat flags.
+
+1. Close the game and extract the trainer ZIP. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
 2. For single-player powers, place `Start Trainer.cmd` beside `ProjectZomboid64.exe` and launch it, or add `-debug` to your launch options. This enables the game's debug tools for that session.
 3. Enable **Project Zomboid Trainer** in the game's **Mods** menu. For an existing save, also check **Load → More → Choose Mods**.
 4. Load a test world and press <kbd>F6</kbd>. Check for **Debug powers ready**, then click **OFF** beside **God Mode** to turn it on. **Pin** only adds a favorite.
@@ -146,7 +148,7 @@ Profiles store the panel key, size, opacity and pins. Loading or resetting a lay
 
 Install the same version on the host and clients. Add `ProjectZomboidTrainer` to the server's Mods list and restart the server. Grant each player only the capabilities they need. For example, `ToggleGodModHimself` permits personal God Mode.
 
-On Build 42.22.2, **Zombies Ignore You** needs both `ManipulateZombie` for the admin menu and `UseZombieDontAttackCheat` for the character. If either permission is missing, the trainer shows **Locked**. If a power changes between drawing the switch and clicking it, the trainer skips the click. Check the refreshed switch before trying again. Start multiplayer normally. The single-player debug launcher does not grant server permissions.
+On Builds 42.22.2 and 42.23.0, **Zombies Ignore You** needs both `ManipulateZombie` for the admin menu and `UseZombieDontAttackCheat` for the character. If either permission is missing, the trainer shows **Locked**. If a power changes between drawing the switch and clicking it, the trainer skips the click. Check the refreshed switch before trying again. Start multiplayer normally. The single-player debug launcher does not grant server permissions.
 
 The trainer targets the first local player. It checks the current role again when an action is clicked. The same permissions apply in search, Favorites and Active.
 
@@ -157,7 +159,7 @@ The trainer targets the first local player. It checks the current role again whe
 | --- | --- |
 | Panel will not open | Load a live character, check the save's mod list and try Left Ctrl + F6. |
 | Locked | Ask the host to review the matching role capability. |
-| ON (locked) | God Mode, Invisibility or No Clip is active on your character. Only someone with permission can change it. |
+| ON (locked) | God Mode, Invisibility or No Clip is active on your character. Your role lacks permission or the server keeps the effect active while your local switch is off. |
 | Solo only | This action is disabled in multiplayer. |
 | Unavailable | Look for `[PZT]` in `Zomboid\console.txt`. Failed lookups retry after five seconds. |
 | Invalid location | Save a fresh position and confirm replacement of the affected slot. |
@@ -174,11 +176,13 @@ Run from the repository root with Lua 5.1 or LuaJIT and Python 3.
 
 ```sh
 lua tests/panel.lua
-lua tests/panel.lua "D:/Games/Project-Zomboid/Project Zomboid"
+lua tests/panel.lua "D:/Games/Project.Zomboid.v42.23.0/ProjectZomboid"
 python tools/package_mod.py
 ```
 
 The optional installation path checks 24 power definitions against the local game. The headless tests use a simulated inventory and 5,003 searchable items, plus duplicate, hidden, obsolete and malformed definitions. They also cover the player, skills, traits, body parts, UI and permissions.
+
+Build 42.23.0 checks use the installed admin menu callbacks with simulated player objects and role grants. The gameplay and loopback results below apply to 42.22.2.
 
 Automated single-player scenarios on Build 42.22.2 exercised the trainer at character creation. All 24 debug powers switched on and off. The item browser indexed 4,894 entries and added three apples to the inventory. The recipe browser loaded 965 entries. Counts vary with game version and enabled mods.
 

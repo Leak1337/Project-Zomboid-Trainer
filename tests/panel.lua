@@ -626,7 +626,19 @@ multiplayer = false
 PZTActions.execute(player,godRow)
 PZTActions.execute(player,ignoreRow)
 assert(not player.god and not player.ignored)
+-- 42.23 exposes the local switch separately from the effective player state.
+CheatType = {GOD_MODE="god"}
+function player:isCheatSet(key) return self[key] end
+function player:isGodMod() return true end
+assert(select(2,PZTActions.resolve(player,godRow))=="OFF")
+PZTActions.execute(player,godRow)
+assert(player.god)
+PZTActions.execute(player,godRow)
+assert(not player.god)
 debugMode = false
+assert(select(2,PZTActions.resolve(player,godRow))=="OFF")
+player.isCheatSet,CheatType = nil,nil
+function player:isGodMod() return self.god end
 for _,reset in ipairs({menu,die}) do
     PZTActions.execute(player,godRow,true)
     PZTActions.execute(player,ignoreRow)

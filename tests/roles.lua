@@ -10,7 +10,12 @@ return function(path,player,sends)
         end
     end
     assert(roles.user and roles.admin, "Expected user and admin role data")
-    local grants,flags = {},{}
+    local grants,flags,host = {},{},{}
+    CheatType = {GOD_MODE="GodMod", INVISIBLE="Invisible", NO_CLIP="NoClip"}
+    function player:isCheatSet(key)
+        assert(key)
+        return flags[key] == true
+    end
     function player:hasCapability(id) return grants[id] == true end
     for _,menu in ipairs({"ISFastTeleportMove","ISBuildMenu","ISFarmingMenu","ISHealthPanel",
         "ISVehicleMechanics","ISMoveableDefinitions","BrushToolManager","ISLootZed","ISLootLog","AnimalContextMenu"}) do
@@ -24,7 +29,18 @@ return function(path,player,sends)
         local key = suffix
         player["set"..key] = function(_,v) flags[key] = v end
         local getter = key:sub(1,3)=="Can" and key~="CanUseBrushTool" and "c"..key:sub(2) or "is"..key
-        player[getter] = function() return flags[key] == true end
+        player[getter] = function() return flags[key] == true or host[key] == true end
+    end
+    -- A host-only flag must not be copied into the local cheat set.
+    for _,caps in ipairs({roles.user,roles.admin}) do
+        grants = caps
+        for _,row in ipairs({PZTCatalog[1].rows[1],PZTCatalog[1].rows[2],PZTCatalog[2].rows[1]}) do
+            local id,before = row[1],sends()
+            host[id] = true
+            assert(PZTActions.execute(player,row) == "ON (locked)",id)
+            assert(#PZTActions.active(player)==0 and not flags[id] and sends()==before)
+            host[id] = nil
+        end
     end
     for name,caps in pairs(roles) do
         grants = caps
