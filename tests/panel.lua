@@ -23,7 +23,10 @@ function player:getY() return self.y end
 function player:getZ() return self.z end
 function player:getVehicle() return self.vehicle end
 function player:getCurrentSquare() return self end
-function player:teleportTo(x,y,z) self.x,self.y,self.z = x,y,z end
+function player:teleportTo(x,y,z)
+    assert(x == math.floor(x) and y == math.floor(y) and z == math.floor(z))
+    self.x,self.y,self.z = x,y,z
+end
 function getSpecificPlayer(index) assert(index == 0) return player end
 function isMultiplayer() return multiplayer end
 function isClient() return multiplayer end
@@ -258,10 +261,15 @@ assert(visible.rows[1].action.title == "Replace")
 click(2)
 assert(player.x == 25)
 click(2)
-assert(player.x == 10.5)
+assert(player.x == 10 and player.y == 52)
 click(7)
 click(7)
 assert(player.x == 25)
+visible.prefs.places["3"] = {x=40.9,y=50.4,z=-0.25}
+assert(PZTActions.execute(player,PZTCatalog[7].rows[6],true):find("Traveled",1,true))
+assert(player.x==40 and player.y==50 and player.z==-1)
+assert(PZTActions.execute(player,PZTCatalog[7].rows[7],true):find("Traveled",1,true))
+assert(player.x==25 and player.z==1)
 local back = visible.prefs.places.back
 local teleport = player.teleportTo
 player.teleportTo = noop

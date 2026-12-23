@@ -2,9 +2,9 @@
 
 <div align="center">
 
-**v1.3.0 source build**  ·  Windows  ·  Project Zomboid 42.22–42.23  ·  GPL-3.0-only
+**v1.4.0 source build**  ·  Windows  ·  Project Zomboid 42.22–42.23  ·  GPL-3.0-only
 
-[**Download v1.3.0 for Windows (ZIP)**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip)  ·  [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip.sha256)  ·  [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.3.0)  ·  [Changelog](CHANGELOG.md)  ·  [License](LICENSE)
+[**Published v1.3.0 (Windows ZIP)**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip)  ·  [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.3.0/ProjectZomboidTrainer-1.3.0.zip.sha256)  ·  [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.3.0)  ·  [Changelog](CHANGELOG.md)  ·  [License](LICENSE)
 
 </div>
 
@@ -22,7 +22,7 @@ Control your character, manage supplies and explore a test world from one search
 
 ## Quick start
 
-For **42.23.0**, build the current source with `python tools/package_mod.py` and use `dist/ProjectZomboidTrainer-1.3.0.zip`. The published 1.3.0 download predates the new cheat flags.
+For **42.23.0**, build the current source with `python tools/package_mod.py` and use `dist/ProjectZomboidTrainer-1.4.0.zip`. The published 1.3.0 download predates the new cheat flags.
 
 1. Close the game and extract the trainer ZIP. Copy the entire `ProjectZomboidTrainer` folder into `%USERPROFILE%\Zomboid\mods\`.
 2. For single-player powers, place `Start Trainer.cmd` beside `ProjectZomboid64.exe` and launch it, or add `-debug` to your launch options. This enables the game's debug tools for that session.
@@ -186,7 +186,11 @@ Build 42.23.0 checks run the installed admin menu callbacks in Kahlua with simul
 
 A separate headless server fixture ran the trainer logic with a simulated solo context and real game objects. It indexed 4,895 visible items from 5,093 definitions, added three apples to a test character, applied the technician preset and exercised health and survival controls. An admin test character toggled and restored all 24 powers. Two separate player objects retained independent God Mode, Invisibility and No Clip states with simulated network calls. Sorting tests cover 6,001 ordered and reverse-ordered values plus a 5,003-item catalog.
 
-On 42.23.0 the built-in headless clients disconnected with `invalid-checksum` both with and without this mod. Two-player synchronization remains unverified on this build. The gameplay and loopback results below apply to 42.22.2.
+On 42.23.0, an isolated admin character took 250 direct hits from the game's zombie damage routine with God Mode enabled. Each health update cleared the injuries and restored health to 100. With God Mode off, the first hit left an injury and health fell to 99.1. This test exercises damage processing without running a graphical client or zombie pursuit AI.
+
+Two built-in headless clients joined a local 42.23.0 server with checksum validation enabled. The test driver requested the game's file check during loading, before player registration. Both clients tracked each other's movement and received four `ExtraInfo` notifications. All 80 server samples matched the expected God Mode states. The simulator sent an early movement update before each player had an ID. The server ignored those updates. This loopback test does not verify the trainer UI or traffic between physical machines.
+
+### Earlier tests on 42.22.2
 
 Automated single-player scenarios on Build 42.22.2 exercised the trainer at character creation. All 24 debug powers switched on and off. The item browser indexed 4,894 entries and added three apples to the inventory. The recipe browser loaded 965 entries. Counts vary with game version and enabled mods.
 

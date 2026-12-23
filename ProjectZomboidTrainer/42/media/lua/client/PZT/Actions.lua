@@ -367,7 +367,9 @@ function A.execute(player, row, confirmed)
         end
         if not confirmed then return "Click again to travel to " .. coords(option), "confirm" end
         if coords(here) == coords(option) then return "Already on the destination tile." end
-        player:teleportTo(option.x, option.y, option.z)
+        -- Both Build 42 overloads target tiles. Floor before crossing the
+        -- Lua/Java boundary so fractional basement coordinates stay below zero.
+        player:teleportTo(math.floor(option.x),math.floor(option.y),math.floor(option.z))
         if coords(position(player)) ~= coords(option) then
             return "Destination not reached. Return location unchanged."
         end
