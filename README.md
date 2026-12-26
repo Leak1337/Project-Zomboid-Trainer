@@ -4,7 +4,7 @@
 
 [![Download v1.4.1 for Windows as a ZIP](https://img.shields.io/badge/Download_v1.4.1-Windows_ZIP-7ce7c9?style=for-the-badge&labelColor=142d30)](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.1/ProjectZomboidTrainer-1.4.1.zip)
 
-[**Download ZIP**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.1/ProjectZomboidTrainer-1.4.1.zip) · [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.1/ProjectZomboidTrainer-1.4.1.zip.sha256) · [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.4.1) · [Changelog](CHANGELOG.md)
+[**Download ZIP**](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.1/ProjectZomboidTrainer-1.4.1.zip) · [SHA-256](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/download/v1.4.1/ProjectZomboidTrainer-1.4.1.zip.sha256) · [Release notes](https://github.com/Leak1337/Project-Zomboid-Trainer/releases/tag/v1.4.1) · [Changelog](CHANGELOG.md) | [Nexus Mods](https://www.nexusmods.com/projectzomboid/mods/547)
 
 [Quick start](#quick-start) · [Shortcuts](#keyboard-shortcuts) · [Tools](#choose-a-tool) · [Private LAN](#private-lan) · [License](#license-and-attribution)
 
