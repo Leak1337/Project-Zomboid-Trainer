@@ -38,26 +38,31 @@ See the [complete changelog](CHANGELOG.md) for previous releases.
 
 ### Choose a tool
 
-The menu groups player effects and editing tools into dedicated tabs. Use the search field to find a function across all categories, pin it to **Favorites**, then use **Active** to review effects that are still running.
+The menu groups player effects and editing tools into dedicated tabs. Search across categories, pin frequently used entries to **Favorites**, then review ongoing effects in **Active**.
 
-| Tab | What you can do | Availability |
-| --- | --- | --- |
-| **Player** | Hit Guard + Heal, Fade Out, Clear Zombie Targets, Unlimited Endurance, High Carry Capacity and Health Tools. | Solo |
-| **Actions** | Reduced Collision, Arrow Step, Fast Timed Actions, Mechanics Tools and Refill Equipped Gun. | Solo |
-| **World** | Building, furniture, farming, fast fishing and animal tools. | Solo |
-| **Tools** | Daylight, Brush Tool Menu, Loot Inspector and Loot Log. | Solo |
-| **Needs** | Reset six needs once, individually or together. | Solo |
-| **Survival** | Maintain character values, change movement speed and adjust body weight. | Solo |
-| **Health** | Heal the whole character or one body part, treat specific conditions and enable Auto Heal. | Solo |
-| **Skills** | Edit individual skills, apply presets, maximize all skills or multiply earned XP. | Solo |
-| **Traits** | Add or remove traits with conflict checks. | Solo |
-| **Editors** | Open the custom item spawner or the game's vehicle, character, climate, horde and recipe windows. | Solo |
-| **Travel** | Save three locations and return to the last departure point. | Solo |
-| **Favorites** | Pin any entry. Its original permissions still apply. | Both |
-| **Active** | Review and disable available powers and ongoing survival controls. | Both |
-| **Settings** | Adjust the panel key, size and opacity. Save or load a profile. | Both |
+These are the features for **normal single-player** on Build 42.23.0. Open the detailed guide below for usage instructions and limits.
 
-*Solo* refers to the normal single-player tools shown here. In private LAN, only the matching server-approved game powers can be available; see [Private LAN](#private-lan).
+| Category | Features |
+| --- | --- |
+| **Player protection** | **Hit Guard + Heal** · **Fade Out** (hide character model) · **Clear Zombie Targets** · Unlimited Endurance · High Carry Capacity (1,000; container limits remain) · Health Tools |
+| **Actions & movement** | Reduced Collision · Arrow Step (on foot) · Fast Timed Actions · Mechanics Tools · Refill Equipped Gun (compatible firearms) |
+| **World** | Building Tools · Furniture Tools · Farming Tools · Fast Fishing · Animal Tools |
+| **Tools** | Daylight (does not change time) · Brush Tool Menu · Loot Inspector · Loot Log |
+| **Needs** | Satisfy Hunger · Quench Thirst · Clear Fatigue · Relieve Stress · Clear Boredom · Clear Unhappiness · Reset All Six Needs |
+| **Survival** | No Hunger · No Thirst · No Fatigue · No Panic · No Unhappiness · No Boredom · No Stress · Normal Temperature · Movement Speed (1.25× / 1.5× / 2× / original) · Weight +1 kg / −1 kg (30–130 kg) |
+| **Health** | Full Heal · Auto Heal · Stop Bleeding · Clear Pain · Clear Zombie Infection · Clear Wound Infections · Clear Illness · Restore any of 17 individual body parts |
+| **Skills & XP** | Raise Level · Lower Level · Add XP · Remove XP · Max This Skill · Max All Skills · XP Step (10–1,000) · XP Multiplier (2× / 3× / 5× / 10× / off) |
+| **Skill presets** | Technician (Mechanics & Electrical) · Homesteader (Farming & Cooking) · Outdoors (Fishing & Trapping) — raise relevant skills to at least level 5 |
+| **Traits** | Search and inspect traits · Add Trait · Remove Trait · Conflict checks |
+| **Item spawner** | Search by name, ID, category or module · Find items from enabled mods · Item icon and weight preview · Projected carry-load warning · Quantity 1–100 · Batch confirmation · Favorites · 24-item recent history |
+| **Native game editors** | Vehicle Spawner · Skills, XP and Traits · Weather and Climate · Horde Manager · Recipe Browser |
+| **Travel** | Save Location 1 / 2 / 3 · Travel to a Saved Location · Return to Previous Position (on foot) · Confirm travel or replacement |
+| **Favorites & active effects** | Pin / unpin any available entry · Review active powers · Disable Active Powers with confirmation |
+| **Settings & profiles** | Movable panel · F6–F9 key choice · Four panel sizes · Four opacity presets · Save / load / reset settings and pins · Three layout profiles (A–C) |
+
+**Important limits:** Hit Guard + Heal cannot prevent instant death. Reduced Collision is not unrestricted no-clip; Fade Out is not guaranteed stealth. Four options are not supported in normal single-player: All Recipes, Animal Details, See All and Hear All. The Recipe Browser still works.
+
+**Private LAN:** Favorites, Active and Settings are available, but the custom spawner, local effects, needs, editors, travel, health manager and skill/trait editing are restricted to single-player. Only the matching native game powers granted by the server can be available in LAN. Their native labels (such as God Mode, Invisibility, Zombies Ignore You and No Clip) differ from the local effects described above. See [Private LAN](#private-lan) for permission requirements; the trainer does not bypass them.
 
 ## Installation & updates
 
